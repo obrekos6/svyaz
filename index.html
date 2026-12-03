@@ -108,9 +108,14 @@
 
       <section class="page page-chats" data-page="chats" inert>
         <div class="chat-pane-list">
-          <div class="chat-list-head"><b id="chat-me"></b></div>
-          <div class="chat-list-title">Сообщения</div>
-          <div class="people" id="chat-list"></div>
+          <div class="chat-list-head">
+            <h1 class="chat-list-h">Чаты</h1>
+            <label class="search feed-search chat-search">
+              <span class="search-ic" id="chat-search-ic"></span>
+              <input id="chat-search" type="search" placeholder="Поиск" autocomplete="off" spellcheck="false" autocapitalize="none">
+            </label>
+          </div>
+          <div class="chat-list" id="chat-list"></div>
         </div>
         <div class="chat-pane-empty">
           <span class="chat-empty-ic" id="chat-empty-ic"></span>
@@ -142,8 +147,8 @@
     <section class="overlay chat-view" id="chat-view" inert>
       <header class="overlay-head">
         <button type="button" class="back-btn rp" id="chat-back" aria-label="Назад"></button>
-        <button type="button" class="chat-title" id="chat-title"></button>
-        <span></span>
+        <button type="button" class="chat-title" id="chat-title"><b></b><span class="muted"></span></button>
+        <button type="button" class="chat-ava" id="chat-ava" aria-label="Профиль"></button>
       </header>
       <div class="messages" id="messages"></div>
       <form class="composer" id="msg-form">
@@ -153,15 +158,15 @@
     </section>
 
     <!-- шторка (на ПК — окно по центру) -->
-    <div class="sheet-wrap" id="sheet-wrap" hidden>
-      <div class="sheet" id="sheet"><span class="sheet-grip"></span><div id="sheet-body"></div></div>
-    </div>
+    <!-- шторки складываются стопкой: новая выезжает поверх, прежняя уменьшается и уходит назад -->
+    <div class="sheet-wrap" id="sheet-wrap" hidden></div>
     <div class="toast" id="toast" role="status"></div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script src="icons.js"></script>
+  <script src="icons-tg.js"></script>
   <script src="app.js"></script>
   <script src="main.js"></script>
 </body>

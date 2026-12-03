@@ -33,7 +33,7 @@ $$('.logo').forEach((el) => { el.innerHTML = `<span class="logo-ic">${LOGO_SVG}<
 
 // ---------- цвет оформления (как выбор темы в Telegram): 12 цветов кита ----------
 // версия сайта: показывается в настройках
-const VERSION = 'v1.0.0 beta';
+const VERSION = 'v1.1.0';
 
 const ACCENTS = [
   ['Синий', '#0088FF'], ['Голубой', '#00C0E8'], ['Бирюзовый', '#00C3D0'], ['Мятный', '#00C8B3'],
@@ -237,7 +237,6 @@ function showApp() {
   document.body.classList.add('in-app');
   buildNav();
   renderSideMe();
-  $('#chat-me').textContent = state.me.username;
   loadFollowing();
   selectTab('feed');
   subscribeInbox();
@@ -385,7 +384,7 @@ function closePop() {
   setTimeout(() => w.remove(), 150);
 }
 
-// ---------- маленькое окно-подтверждение (Alert кита) ----------
+// ---------- подтверждение — «Action Sheet» кита: карточка снизу, кнопки-капсулы ----------
 function confirmBox({ title, text = '', ok, danger = false, onOk }) {
   closePop();
   const wrap = h(`
@@ -393,8 +392,8 @@ function confirmBox({ title, text = '', ok, danger = false, onOk }) {
       <div class="alert" role="alertdialog">
         <div class="alert-body"><b></b><p></p></div>
         <div class="alert-actions">
-          <button type="button" class="alert-btn" data-a="cancel">Отмена</button>
-          <button type="button" class="alert-btn is-strong ${danger ? 'is-danger' : ''}" data-a="ok"></button>
+          <button type="button" class="alert-btn ${danger ? 'is-danger' : 'is-accent'}" data-a="ok"></button>
+          <button type="button" class="alert-btn is-cancel" data-a="cancel">Отмена</button>
         </div>
       </div>
     </div>`);
@@ -601,18 +600,46 @@ async function openPost(p) {
 // =====================================================================
 // шторка снизу (телефон) / окно по центру (ПК)
 // =====================================================================
+// Если шторка уже открыта, новая ложится сверху (как в iOS): нижняя чуть уменьшается
+// и выглядывает краем сверху. Закрыли верхнюю — нижняя возвращается на место.
+const sheets = () => $$('#sheet-wrap > .sheet:not(.is-leaving)');
+function restack() {
+  const list = sheets();
+  list.forEach((s, i) => {
+    const depth = list.length - 1 - i; // 0 — верхняя
+    s.classList.toggle('is-behind', depth > 0);
+    s.style.setProperty('--depth', depth);
+    s.inert = depth > 0;
+  });
+}
 function openSheet(html, extra = '') {
-  $('#sheet').className = 'sheet ' + extra;
-  $('#sheet-body').innerHTML = html;
-  $('#sheet-wrap').hidden = false;
-  requestAnimationFrame(() => requestAnimationFrame(() => $('#sheet-wrap').classList.add('is-open')));
+  const wrap = $('#sheet-wrap');
+  const sheet = h(`<div class="sheet ${extra}" role="dialog"><span class="sheet-grip"></span><div class="sheet-body"></div></div>`);
+  sheet.querySelector('.sheet-body').innerHTML = html;
+  document.activeElement?.blur();
+  wrap.hidden = false;
+  wrap.appendChild(sheet);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    wrap.classList.add('is-open');
+    sheet.classList.add('is-shown');
+    restack();
+  }));
 }
 function closeSheet() {
   const wrap = $('#sheet-wrap');
-  wrap.classList.remove('is-open');
+  const top = sheets().pop();
+  if (!top) return;
   document.activeElement?.blur();
-  setTimeout(() => { if (!wrap.classList.contains('is-open')) { wrap.hidden = true; $('#sheet-body').innerHTML = ''; } }, 500);
+  top.classList.add('is-leaving');
+  top.classList.remove('is-shown');
+  setTimeout(() => top.parentNode && top.parentNode.removeChild(top), 500);
+  restack();
+  if (!sheets().length) {
+    wrap.classList.remove('is-open');
+    setTimeout(() => { if (!sheets().length) wrap.hidden = true; }, 500);
+  }
 }
+function closeAllSheets() { while (sheets().length) closeSheet(); }
 $('#sheet-wrap').addEventListener('click', (e) => {
   if (e.target.id === 'sheet-wrap' || e.target.closest('[data-close]')) closeSheet();
 });
@@ -673,7 +700,7 @@ async function renderMyProfile() {
   const stats = await profileStats(state.me.id);
   root.innerHTML = profileHeader(state.me, stats, `
       <button type="button" class="btn rp" id="edit-profile">Редактировать профиль</button>
-      <button type="button" class="btn btn-icon rp" id="open-settings" aria-label="Настройки">${icon('settings')}</button>`) +
+      <button type="button" class="btn btn-icon rp" id="open-settings" aria-label="Настройки">${icon('gear')}</button>`) +
     '<div class="feed-list profile-posts" id="my-grid"></div>';
   $('#edit-profile').onclick = openEditProfile;
   $('#open-settings').onclick = openSettings;
@@ -681,7 +708,7 @@ async function renderMyProfile() {
 }
 
 async function openUser(id) {
-  if (!$('#sheet-wrap').hidden) closeSheet();
+  closeAllSheets();
   if (id === state.me.id) { selectTab('profile'); return; }
   const view = $('#user-view');
   const body = $('#user-body');
@@ -695,7 +722,7 @@ async function openUser(id) {
   $('#user-title').textContent = p.username;
   const fol = () => state.following.has(id);
   const followBtn = () => `<button type="button" class="btn rp ${fol() ? '' : 'is-accent'}" id="follow-btn">${fol() ? 'Вы подписаны' : 'Подписаться'}</button>`;
-  body.innerHTML = profileHeader(p, stats, followBtn() + '<button type="button" class="btn rp" id="write-btn">Отправить сообщение</button>') +
+  body.innerHTML = profileHeader(p, stats, followBtn() + '<button type="button" class="btn rp" id="write-btn"><span class="only-desk">Отправить сообщение</span><span class="only-mobile">Написать</span></button>') +
     '<div class="feed-list profile-posts" id="user-grid"></div>';
   const bindFollow = () => {
     $('#follow-btn').onclick = async () => {
@@ -757,8 +784,10 @@ function openEditProfile() {
     state.me = data; cacheProfiles([data]);
     renderSideMe();
     buildNav();
-    $('#chat-me').textContent = data.username;
     closeSheet();
+    // если под редактированием лежат настройки — в их шапке сразу новое имя
+    const head = $('.kset-head');
+    if (head) head.innerHTML = `${avatar(state.me, 96)}<b>${emojify(state.me.name)}</b><span>${esc(state.email)} • @${esc(state.me.username)}</span>`;
     toast('Профиль сохранён');
     if (state.tab === 'profile') renderMyProfile();
   });
@@ -818,6 +847,36 @@ const setRow = (id, ic, color, label, right = '', cls = '') => `
     ${right}<span class="chev">${icon('chevron')}</span>
   </button>`;
 
+// ---------- что нового (список изменений текущей версии) ----------
+const SHEETS_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><path d="M8.5 6.2h13a2.3 2.3 0 0 1 2.3 2.3v.4H6.2v-.4a2.3 2.3 0 0 1 2.3-2.3Z" opacity=".55"/><rect x="4.4" y="10.4" width="21.2" height="13.4" rx="3.6"/></svg>';
+const CHANGES = [
+  { ic: icon('palette'), big: true, color: '#AF52DE', title: 'Новые иконки',
+    text: 'Иконки во всём приложении стали аккуратнее и выполнены в едином стиле. Выбранный раздел в нижнем меню теперь выделяется заливкой.' },
+  { ic: SHEETS_IC, color: '#FF9500', title: 'Новые шторки',
+    text: 'Окна открываются друг поверх друга: например, при изменении профиля настройки не исчезают, а уходят на задний план.' },
+  { ic: icon('chatsFill'), color: '#0088FF', title: 'Обновлённый интерфейс',
+    text: 'Новый вид списка чатов и переписки: поиск по чатам, плашки с датами, время и отметки о прочтении в каждом сообщении. Подтверждения действий появляются снизу экрана.' },
+  { ic: icon('done'), color: '#34C759', title: 'Исправления ошибок',
+    text: 'Профиль другого человека теперь полностью помещается на экране телефона. Также исправлены другие ошибки и повышена стабильность.' },
+];
+function openWhatsNew() {
+  openSheet(`
+    ${sheetBar('Что нового')}
+    <div class="sheet-scroll wn">
+      <div class="wn-head">
+        <b>Что нового в связи</b>
+        <span>Версия ${VERSION.replace(/^v/, '')}</span>
+      </div>
+      <div class="kset-group wn-list">
+        ${CHANGES.map((c) => `
+          <div class="wn-item">
+            <span class="wn-ic ${c.big ? 'is-big' : ''}" style="background:${c.color}">${c.ic}</span>
+            <div class="wn-text"><b>${c.title}</b><p>${c.text}</p></div>
+          </div>`).join('')}
+      </div>
+    </div>`, 'is-grouped');
+}
+
 function openSettings() {
   const cur = (localStorage.getItem('svyaz-accent') || '#0088FF').toUpperCase();
   openSheet(`
@@ -846,7 +905,7 @@ function openSettings() {
       <div class="kset-title">Аккаунт</div>
       <div class="kset-group">
         <div class="kset-row is-static"><span class="sq" style="background:#0088FF">${icon('mailFill')}</span><span class="kset-label">Почта</span><span class="kset-value">${esc(state.email)}</span></div>
-        ${setRow('set-about', 'infoFill', '#8E8E93', 'О связи', `<span class="kset-value">${VERSION}</span>`)}
+        ${setRow('set-about', 'infoFill', '#8E8E93', 'Что нового', `<span class="kset-value">${VERSION}</span>`)}
       </div>
       <div class="kset-group">
         <button type="button" class="kset-row is-danger rp" id="set-logout"><span class="sq" style="background:#FF383C">${icon('logoutFill')}</span><span class="kset-label">Выйти</span></button>
@@ -859,7 +918,7 @@ function openSettings() {
     if (navigator.share) navigator.share({ text }).catch(() => {});
     else { navigator.clipboard?.writeText(`@${state.me.username}`); toast('Юзернейм скопирован'); }
   };
-  $('#set-about').onclick = () => confirmBox({ title: 'связь', text: `Версия ${VERSION}. Публикации, подписки и личные сообщения.`, ok: 'Понятно', onOk: () => {} });
+  $('#set-about').onclick = openWhatsNew;
   $('#accents').addEventListener('click', (e) => {
     const b = e.target.closest('[data-accent]');
     if (!b) return;
@@ -878,32 +937,76 @@ function openSettings() {
 // =====================================================================
 // сообщения
 // =====================================================================
+// время в списке чатов — как в Telegram: сегодня «9:41», на неделе «пн», раньше «03.12.25»
+const chatTime = (iso) => {
+  const d = new Date(iso), now = new Date();
+  if (d.toDateString() === now.toDateString()) return clock(iso);
+  const days = (new Date(now.toDateString()) - new Date(d.toDateString())) / 864e5;
+  if (days < 7) return d.toLocaleDateString('ru-RU', { weekday: 'short' });
+  return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit' });
+};
+// плашка с днём в переписке: «Сегодня», «Вчера», «3 декабря»
+const dayLabel = (iso) => {
+  const d = new Date(iso), now = new Date();
+  const days = Math.round((new Date(now.toDateString()) - new Date(d.toDateString())) / 864e5);
+  if (days === 0) return 'Сегодня';
+  if (days === 1) return 'Вчера';
+  return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', ...(d.getFullYear() !== now.getFullYear() && { year: 'numeric' }) });
+};
+const tick = (read) => `<span class="tick ${read ? 'is-read' : ''}">${icon(read ? 'checks' : 'check')}</span>`;
+
 async function loadChats() {
   const list = $('#chat-list');
   if (!list.children.length) list.innerHTML = skeleton(2);
-  const { data: chats, error } = await sb.from('chats').select('*').order('last_at', { ascending: false });
+  const { data: chats, error } = await sb.rpc('my_chats');
   if (error) { list.innerHTML = empty('Не удалось загрузить', 'Проверьте соединение'); return; }
-  if (!chats.length) { list.innerHTML = empty('Сообщений пока нет', 'Найдите человека в поиске и напишите ему'); return; }
-  const others = chats.map((c) => (c.user_a === state.me.id ? c.user_b : c.user_a));
-  const need = others.filter((id) => !state.profiles.has(id));
+  const need = [...new Set(chats.map((c) => c.other_id))].filter((id) => !state.profiles.has(id));
   if (need.length) { const { data: pr } = await sb.from('profiles').select('*').in('id', need); cacheProfiles(pr); }
-  const lasts = await Promise.all(chats.map((c) =>
-    sb.from('messages').select('body,sender_id,created_at').eq('chat_id', c.id).order('created_at', { ascending: false }).limit(1).maybeSingle()));
+  state.chats = chats;
+  const unread = chats.some((c) => c.unread > 0 && c.id !== state.openChatId);
+  $$('[data-nav="chats"]').forEach((x) => x.classList.toggle('has-dot', unread));
+  renderChatList();
+}
+
+function renderChatList() {
+  const list = $('#chat-list');
+  const chats = state.chats || [];
+  if (!chats.length) { list.innerHTML = empty('Сообщений пока нет', 'Найдите человека в поиске и напишите ему'); return; }
+  const q = $('#chat-search').value.trim().toLowerCase();
+  const shown = chats.filter((c) => {
+    if (!q) return true;
+    const p = state.profiles.get(c.other_id) || {};
+    return (p.name || '').toLowerCase().includes(q) || (p.username || '').toLowerCase().includes(q);
+  });
+  if (!shown.length) { list.innerHTML = empty('Ничего не найдено', 'Попробуйте другое имя'); return; }
   list.innerHTML = '';
-  chats.forEach((c, i) => {
-    const p = state.profiles.get(others[i]) || {};
-    const last = lasts[i].data;
+  shown.forEach((c) => {
+    const p = state.profiles.get(c.other_id) || {};
+    const mine = c.last_sender === state.me.id;
+    const unread = c.id === state.openChatId ? 0 : c.unread;
     const row = h(`
-      <button type="button" class="person chat-row rp ${state.openChatId === c.id ? 'is-active' : ''}" data-chat="${c.id}">
-        ${avatar(p, 56)}
-        <span class="person-main"><span class="chat-name"></span><span class="muted chat-last"></span></span>
+      <button type="button" class="chat-row rp ${state.openChatId === c.id ? 'is-active' : ''}" data-chat="${c.id}">
+        ${avatar(p, 60)}
+        <span class="chat-main">
+          <span class="chat-line">
+            <b class="chat-name"></b>
+            <span class="chat-time">${mine && c.last_body != null ? tick(c.other_read_at && c.other_read_at >= c.last_at) : ''}${c.last_at ? chatTime(c.last_at) : ''}</span>
+          </span>
+          <span class="chat-line">
+            <span class="chat-last"></span>
+            ${unread ? `<span class="chat-badge">${unread > 99 ? '99+' : unread}</span>` : ''}
+          </span>
+        </span>
       </button>`);
-    row.querySelector('.chat-name').textContent = p.name || p.username || 'Без имени';
-    row.querySelector('.chat-last').innerHTML = last ? `${last.sender_id === state.me.id ? 'Вы: ' : ''}${emojify(last.body)} · ${timeAgo(last.created_at)}` : 'Нет сообщений';
+    row.querySelector('.chat-name').innerHTML = emojify(p.name || p.username || 'Без имени');
+    row.querySelector('.chat-last').innerHTML = c.last_body != null ? emojify(c.last_body) : '<span class="muted">Нет сообщений</span>';
     row.onclick = () => openChat(c.id, p);
     list.appendChild(row);
   });
 }
+$('#chat-search-ic').innerHTML = icon('search');
+$('#chat-search').addEventListener('input', renderChatList);
+$('#chat-search').addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.target.value = ''; renderChatList(); e.target.blur(); } });
 
 async function startChatWith(p) {
   const { data: id, error } = await sb.rpc('open_chat', { p_other: p.id });
@@ -913,34 +1016,64 @@ async function startChatWith(p) {
   openChat(id, p);
 }
 
+// отметить переписку прочитанной (галочки ✓✓ у собеседника, счётчик в списке)
+function markRead(chatId, lastAt) {
+  const now = new Date().toISOString();
+  const read_at = lastAt && lastAt > now ? lastAt : now;
+  sb.from('chat_reads').upsert({ chat_id: chatId, user_id: state.me.id, read_at }).then(() => {});
+  const c = (state.chats || []).find((x) => x.id === chatId);
+  if (c) c.unread = 0;
+}
+
 async function openChat(chatId, p) {
   state.openChatId = chatId;
-  $$('#chat-list .chat-row').forEach((r) => r.classList.toggle('is-active', +r.dataset.chat === chatId));
+  state.otherReadAt = null;
+  $$('#chat-list .chat-row').forEach((r) => {
+    const on = +r.dataset.chat === chatId;
+    r.classList.toggle('is-active', on);
+    if (on) r.querySelector('.chat-badge')?.remove();
+  });
   const view = $('#chat-view');
-  $('#chat-title').innerHTML = `${avatar(p, 32)}<span><b></b><span class="muted"></span></span>`;
-  $('#chat-title b').textContent = p.name || p.username || 'Без имени';
+  $('#chat-title b').innerHTML = emojify(p.name || p.username || 'Без имени');
   $('#chat-title .muted').textContent = p.username ? '@' + p.username : '';
-  $('#chat-title').onclick = () => p.id && openUser(p.id);
+  $('#chat-ava').innerHTML = avatar(p, 36);
+  $('#chat-title').onclick = $('#chat-ava').onclick = () => p.id && openUser(p.id);
   const box = $('#messages');
   box.innerHTML = '';
   view.classList.add('is-open');
   view.inert = false;
   document.body.classList.add('chat-open');
-  const { data } = await sb.from('messages').select('*').eq('chat_id', chatId).order('created_at').limit(300);
+  const [{ data }, { data: reads }] = await Promise.all([
+    sb.from('messages').select('*').eq('chat_id', chatId).order('created_at').limit(300),
+    sb.from('chat_reads').select('read_at').eq('chat_id', chatId).neq('user_id', state.me.id).maybeSingle(),
+  ]);
   if (state.openChatId !== chatId) return;
+  state.otherReadAt = reads?.read_at || null;
   box.innerHTML = '';
   if (!data?.length) box.innerHTML = `<div class="chat-hello">${avatar(p, 96)}<b></b><span class="muted">Напишите первое сообщение</span></div>`;
   box.querySelector('.chat-hello b')?.append(p.name || p.username || '');
   (data || []).forEach(addMessage);
   box.scrollTop = box.scrollHeight;
+  markRead(chatId, data?.length ? data[data.length - 1].created_at : null);
   if (state.chatChannel) sb.removeChannel(state.chatChannel);
   state.chatChannel = sb.channel('chat-' + chatId)
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `chat_id=eq.${chatId}` },
-      (payload) => { if (state.openChatId === chatId) { addMessage(payload.new); scrollChat(); } })
+      (payload) => {
+        if (state.openChatId !== chatId) return;
+        addMessage(payload.new); scrollChat();
+        if (payload.new.sender_id !== state.me.id) markRead(chatId, payload.new.created_at);
+      })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_reads', filter: `chat_id=eq.${chatId}` },
+      (payload) => {
+        if (state.openChatId !== chatId || !payload.new || payload.new.user_id === state.me.id) return;
+        state.otherReadAt = payload.new.read_at;
+        updateTicks();
+      })
     .subscribe();
   setTimeout(() => $('#msg-input').focus({ preventScroll: true }), 300);
 }
 
+// одно сообщение: текст + время с галочками внутри пузыря, как в Telegram
 function addMessage(m) {
   const box = $('#messages');
   if (m.id && box.querySelector(`[data-mid="${m.id}"]`)) return null;
@@ -950,14 +1083,36 @@ function addMessage(m) {
     if (pending) pending.remove();
   }
   const mine = m.sender_id === state.me.id;
-  const el = h(`<div class="msg ${mine ? 'is-mine' : ''}" data-mid="${m.id ?? ''}" title="${m.created_at ? clock(m.created_at) : ''}"></div>`);
-  el.innerHTML = emojify(m.body);
+  const at = m.created_at || new Date().toISOString();
+  // плашка с днём, если день сменился
+  const prev = [...box.querySelectorAll('.msg')].pop();
+  if (!prev || new Date(prev.dataset.at).toDateString() !== new Date(at).toDateString()) {
+    box.appendChild(h(`<div class="msg-day"><span>${dayLabel(at)}</span></div>`));
+  }
+  const el = h(`
+    <div class="msg ${mine ? 'is-mine' : ''} is-tail" data-mid="${m.id ?? ''}" data-at="${at}">
+      <span class="msg-text"></span><span class="msg-meta"><time>${clock(at)}</time>${mine ? tick(false) : ''}</span>
+    </div>`);
+  el.querySelector('.msg-text').innerHTML = emojify(m.body);
   el._body = m.body;
   if (!m.id) el.classList.add('is-pending');
-  const prev = box.lastElementChild;
-  if (prev && prev.classList.contains('msg') && prev.classList.contains('is-mine') === mine) prev.classList.add('has-next');
+  // подряд от одного человека — одна группа, «хвостик» только у последнего
+  const last = box.lastElementChild;
+  if (last && last.classList.contains('msg') && last.classList.contains('is-mine') === mine) {
+    last.classList.remove('is-tail');
+    last.classList.add('has-next');
+  }
   box.appendChild(el);
+  if (mine && m.id) updateTicks(el);
   return el;
+}
+function updateTicks(only) {
+  const read = state.otherReadAt;
+  (only ? [only] : $$('#messages .msg.is-mine:not(.is-pending)')).forEach((el) => {
+    const t = el.querySelector('.tick');
+    const isRead = !!read && read >= el.dataset.at;
+    if (t && t.classList.contains('is-read') !== isRead) t.outerHTML = tick(isRead);
+  });
 }
 const scrollChat = () => { const b = $('#messages'); b.scrollTo({ top: b.scrollHeight, behavior: 'smooth' }); };
 
@@ -989,6 +1144,7 @@ $('#msg-form').addEventListener('submit', async (e) => {
   const chatId = state.openChatId;
   if (!body || !chatId) return;
   msgInput.value = ''; msgInput.style.height = 'auto'; msgSend.disabled = true;
+  msgInput.focus({ preventScroll: true });
   const pending = addMessage({ body, sender_id: state.me.id });
   scrollChat();
   const { data, error } = await sb.from('messages').insert({ chat_id: chatId, sender_id: state.me.id, body }).select().single();
