@@ -1,3 +1,9 @@
+// Защита от встраивания в чужой сайт (кликджекинг): внутри фрейма связь не показывается
+if (window.top !== window.self) {
+  document.documentElement.style.display = 'none';
+  try { window.top.location.replace(window.location.href); } catch (e) { /* чужой сайт не пустил — просто не показываемся */ }
+}
+
 // Поле «Почта» — поведение 1:1 из RepoPart (LoginForm.jsx)
 const form = document.getElementById('login-form');
 const box = document.getElementById('email-box');

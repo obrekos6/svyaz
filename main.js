@@ -33,7 +33,7 @@ $$('.logo').forEach((el) => { el.innerHTML = `<span class="logo-ic">${LOGO_SVG}<
 
 // ---------- цвет оформления (как выбор темы в Telegram): 12 цветов кита ----------
 // версия сайта: показывается в настройках
-const VERSION = 'v1.1.1 beta';
+const VERSION = 'v1.1.2 beta';
 
 const ACCENTS = [
   ['Синий', '#0088FF'], ['Голубой', '#00C0E8'], ['Бирюзовый', '#00C3D0'], ['Мятный', '#00C8B3'],
@@ -119,6 +119,10 @@ const toast = (text) => {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('is-shown'), 2200);
 };
+
+// ошибка для человека: сработало ограничение частоты в базе — так и говорим
+const errText = (error, fallback) =>
+  error?.code === 'PT429' ? (error.message || 'Слишком часто. Подождите немного') : fallback;
 
 const skeleton = (n) => Array.from({ length: n }, () => '<div class="skeleton"><span></span><span></span><span></span></div>').join('');
 const empty = (title, text) => `<div class="empty"><b>${esc(title)}</b><span>${esc(text)}</span></div>`;
@@ -475,7 +479,7 @@ async function toggleLike(p) {
   if (error && error.code !== '23505') {
     p.liked = !p.liked; p.likes += p.liked ? 1 : -1;
     syncLike(p, false);
-    toast('Нет соединения');
+    toast(errText(error, 'Нет соединения'));
   }
 }
 function syncLike(p, pop) {
@@ -521,7 +525,7 @@ document.addEventListener('click', async (e) => {
       ? await sb.from('follows').insert({ follower_id: state.me.id, following_id: id })
       : await sb.from('follows').delete().eq('follower_id', state.me.id).eq('following_id', id);
     f.disabled = false;
-    if (error) { toast('Не получилось'); return; }
+    if (error) { toast(errText(error, 'Не получилось')); return; }
     on ? state.following.add(id) : state.following.delete(id);
     f.textContent = on ? 'Вы подписаны' : 'Подписаться';
     f.classList.toggle('is-muted', on);
@@ -562,7 +566,7 @@ function openCompose() {
     if (!body || send.disabled) return;
     send.disabled = true;
     const { error } = await sb.from('posts').insert({ author_id: state.me.id, body });
-    if (error) { send.disabled = false; toast('Не получилось опубликовать'); return; }
+    if (error) { send.disabled = false; toast(errText(error, 'Не получилось опубликовать')); return; }
     closeSheet();
     toast('Публикация опубликована');
     state.feedMode = 'new';
@@ -613,7 +617,7 @@ async function openPost(p) {
     if (!body) return;
     btn.disabled = true;
     const { error } = await sb.from('comments').insert({ post_id: p.id, author_id: state.me.id, body });
-    if (error) { btn.disabled = false; toast('Не отправилось'); return; }
+    if (error) { btn.disabled = false; toast(errText(error, 'Не отправилось')); return; }
     input.value = '';
     p.comments = (p.comments || 0) + 1;
     $$(`.post[data-id="${p.id}"]`).forEach((c) => { c._post.comments = p.comments; renderCounts(c); });
@@ -757,7 +761,7 @@ async function openUserView(id) {
       const { error } = on
         ? await sb.from('follows').insert({ follower_id: state.me.id, following_id: id })
         : await sb.from('follows').delete().eq('follower_id', state.me.id).eq('following_id', id);
-      if (error) { btn.disabled = false; toast('Не получилось'); return; }
+      if (error) { btn.disabled = false; toast(errText(error, 'Не получилось')); return; }
       on ? state.following.add(id) : state.following.delete(id);
       stats.followers += on ? 1 : -1;
       $('.st-followers', body).textContent = compact(stats.followers);
@@ -876,7 +880,12 @@ const setRow = (id, ic, color, label, right = '', cls = '') => `
 const SHEETS_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><path d="M8.5 6.2h13a2.3 2.3 0 0 1 2.3 2.3v.4H6.2v-.4a2.3 2.3 0 0 1 2.3-2.3Z" opacity=".55"/><rect x="4.4" y="10.4" width="21.2" height="13.4" rx="3.6"/></svg>';
 // новые версии — сверху
 const LOAD_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><rect x="5" y="8" width="20" height="3" rx="1.5"/><rect x="5" y="14" width="20" height="10" rx="3" opacity=".55"/></svg>';
+const LOCK_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M15 4.5a6 6 0 0 0-6 6V13h-.6A2.4 2.4 0 0 0 6 15.4v8.2A2.4 2.4 0 0 0 8.4 26h13.2a2.4 2.4 0 0 0 2.4-2.4v-8.2a2.4 2.4 0 0 0-2.4-2.4H21v-2.5a6 6 0 0 0-6-6Zm-3.6 6a3.6 3.6 0 0 1 7.2 0V13h-7.2v-2.5Z"/></svg>';
 const RELEASES = [
+  { version: '1.1.2 beta', items: [
+    { ic: LOCK_IC, color: '#5856D6', title: 'Безопасность',
+      text: 'Закрыты уязвимости, найденные при проверке. Добавлена защита от спама: если отправлять публикации, комментарии или сообщения слишком часто, связь попросит немного подождать.' },
+  ] },
   { version: '1.1.1 beta', items: [
     { ic: icon('heartFill'), color: '#FF3B30', title: 'Лайки',
       text: 'Кнопка лайка больше не пропадает после нажатия.' },
@@ -1061,7 +1070,7 @@ $('#chat-search').addEventListener('keydown', (e) => { if (e.key === 'Escape') {
 
 async function startChatWith(p) {
   const { data: id, error } = await sb.rpc('open_chat', { p_other: p.id });
-  if (error) { toast('Не получилось открыть чат'); return; }
+  if (error) { toast(errText(error, 'Не получилось открыть чат')); return; }
   closeUser();
   if (state.tab !== 'chats') selectTab('chats');
   openChat(id, p);
@@ -1200,7 +1209,7 @@ $('#msg-form').addEventListener('submit', async (e) => {
   const pending = addMessage({ body, sender_id: state.me.id });
   scrollChat();
   const { data, error } = await sb.from('messages').insert({ chat_id: chatId, sender_id: state.me.id, body }).select().single();
-  if (error) { pending?.classList.add('is-failed'); toast('Сообщение не отправлено'); return; }
+  if (error) { pending?.classList.add('is-failed'); toast(errText(error, 'Сообщение не отправлено')); return; }
   if (state.openChatId === chatId) addMessage(data);
 });
 
