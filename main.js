@@ -33,7 +33,7 @@ $$('.logo').forEach((el) => { el.innerHTML = `<span class="logo-ic">${LOGO_SVG}<
 
 // ---------- цвет оформления (как выбор темы в Telegram): 12 цветов кита ----------
 // версия сайта: показывается в настройках
-const VERSION = 'v1.1.0';
+const VERSION = 'v1.1.1 beta';
 
 const ACCENTS = [
   ['Синий', '#0088FF'], ['Голубой', '#00C0E8'], ['Бирюзовый', '#00C3D0'], ['Мятный', '#00C8B3'],
@@ -216,6 +216,30 @@ function renderSideMe() {
   $('#side-me').innerHTML = `${avatar(state.me, 32)}<span class="side-me-text"><b>${esc(state.me.name)}</b><span>@${esc(state.me.username)}</span></span>`;
 }
 
+// ---------- полоска загрузки сверху (как в Instagram): экран меняется сразу, полоска — пока грузятся данные ----------
+const loadbar = (() => {
+  let n = 0;
+  const el = () => $('#loadbar');
+  return {
+    start() {
+      if (n++ > 0) return;
+      const b = el();
+      b.className = 'loadbar'; void b.offsetWidth;
+      b.classList.add('is-loading');
+    },
+    done() {
+      if (n === 0 || --n > 0) return;
+      const b = el();
+      b.classList.remove('is-loading');
+      b.classList.add('is-done');
+    },
+  };
+})();
+async function loading(promise) {
+  loadbar.start();
+  try { return await promise; } finally { loadbar.done(); }
+}
+
 function selectTab(id) {
   const same = state.tab === id;
   state.tab = id;
@@ -226,9 +250,9 @@ function selectTab(id) {
   document.body.dataset.tab = id;
   const page = $(`.page[data-page="${id}"]`);
   if (same) page.scrollTo({ top: 0, behavior: 'smooth' });
-  if (id === 'feed' && (same || !page.dataset.loaded)) loadFeed();
-  if (id === 'chats') loadChats();
-  if (id === 'profile') renderMyProfile();
+  if (id === 'feed' && (same || !page.dataset.loaded)) loading(loadFeed());
+  if (id === 'chats') loading(loadChats());
+  if (id === 'profile') loading(renderMyProfile());
 }
 
 function showApp() {
@@ -259,7 +283,7 @@ function buildFeedTabs() {
     const b = e.target.closest('.feed-tab');
     if (!b || b.dataset.mode === state.feedMode) return;
     state.feedMode = b.dataset.mode;
-    loadFeed();
+    loading(loadFeed());
   });
 }
 
@@ -459,8 +483,8 @@ function syncLike(p, pop) {
     card._post.liked = p.liked; card._post.likes = p.likes;
     const btn = card.querySelector('.chip-like');
     btn.classList.toggle('is-on', p.liked);
-    btn.classList.remove('pop'); void btn.offsetWidth;
-    if (pop && p.liked) btn.classList.add('pop');
+    btn.classList.remove('is-pop'); void btn.offsetWidth;
+    if (pop && p.liked) btn.classList.add('is-pop');
     renderCounts(card);
   });
 }
@@ -704,10 +728,11 @@ async function renderMyProfile() {
     '<div class="feed-list profile-posts" id="my-grid"></div>';
   $('#edit-profile').onclick = openEditProfile;
   $('#open-settings').onclick = openSettings;
-  fillGrid($('#my-grid'), state.me.id);
+  await fillGrid($('#my-grid'), state.me.id);
 }
 
-async function openUser(id) {
+function openUser(id) { return loading(openUserView(id)); }
+async function openUserView(id) {
   closeAllSheets();
   if (id === state.me.id) { selectTab('profile'); return; }
   const view = $('#user-view');
@@ -743,7 +768,7 @@ async function openUser(id) {
   };
   bindFollow();
   $('#write-btn').onclick = () => startChatWith(p);
-  fillGrid($('#user-grid'), id);
+  await fillGrid($('#user-grid'), id);
 }
 function closeUser() {
   const view = $('#user-view');
@@ -849,15 +874,39 @@ const setRow = (id, ic, color, label, right = '', cls = '') => `
 
 // ---------- что нового (список изменений текущей версии) ----------
 const SHEETS_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><path d="M8.5 6.2h13a2.3 2.3 0 0 1 2.3 2.3v.4H6.2v-.4a2.3 2.3 0 0 1 2.3-2.3Z" opacity=".55"/><rect x="4.4" y="10.4" width="21.2" height="13.4" rx="3.6"/></svg>';
-const CHANGES = [
-  { ic: icon('palette'), big: true, color: '#AF52DE', title: 'Новые иконки',
-    text: 'Иконки во всём приложении стали аккуратнее и выполнены в едином стиле. Выбранный раздел в нижнем меню теперь выделяется заливкой.' },
-  { ic: SHEETS_IC, color: '#FF9500', title: 'Новые шторки',
-    text: 'Окна открываются друг поверх друга: например, при изменении профиля настройки не исчезают, а уходят на задний план.' },
-  { ic: icon('chatsFill'), color: '#0088FF', title: 'Обновлённый интерфейс',
-    text: 'Новый вид списка чатов и переписки: поиск по чатам, плашки с датами, время и отметки о прочтении в каждом сообщении. Подтверждения действий появляются снизу экрана.' },
-  { ic: icon('done'), color: '#34C759', title: 'Исправления ошибок',
-    text: 'Профиль другого человека теперь полностью помещается на экране телефона. Также исправлены другие ошибки и повышена стабильность.' },
+// новые версии — сверху
+const LOAD_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><rect x="5" y="8" width="20" height="3" rx="1.5"/><rect x="5" y="14" width="20" height="10" rx="3" opacity=".55"/></svg>';
+const RELEASES = [
+  { version: '1.1.1 beta', items: [
+    { ic: icon('heartFill'), color: '#FF3B30', title: 'Лайки',
+      text: 'Кнопка лайка больше не пропадает после нажатия.' },
+    { ic: icon('palette'), big: true, color: '#AF52DE', title: 'Иконки',
+      text: 'Кнопка настроек в профиле стоит ровно по центру, а контурная иконка чатов совпадает по форме с залитой.' },
+    { ic: LOAD_IC, color: '#0088FF', title: 'Переходы',
+      text: 'Разделы, профили и переписки открываются сразу, а пока загружаются данные, вверху экрана видна полоска загрузки.' },
+  ] },
+  { version: '1.1.0 beta', items: [
+    { ic: icon('palette'), big: true, color: '#AF52DE', title: 'Новые иконки',
+      text: 'Иконки во всём приложении стали аккуратнее и выполнены в едином стиле. Выбранный раздел в нижнем меню теперь выделяется заливкой.' },
+    { ic: SHEETS_IC, color: '#FF9500', title: 'Новые шторки',
+      text: 'Окна открываются друг поверх друга: например, при изменении профиля настройки не исчезают, а уходят на задний план.' },
+    { ic: icon('chatsFill'), color: '#0088FF', title: 'Обновлённый интерфейс',
+      text: 'Новый вид списка чатов и переписки: поиск по чатам, плашки с датами, время и отметки о прочтении в каждом сообщении. Подтверждения действий появляются снизу экрана.' },
+    { ic: icon('done'), color: '#34C759', title: 'Исправления ошибок',
+      text: 'Профиль другого человека теперь полностью помещается на экране телефона. Также исправлены другие ошибки и повышена стабильность.' },
+  ] },
+  { version: '1.0.0 beta', items: [
+    { ic: icon('feedFill'), color: '#0088FF', title: 'Лента',
+      text: 'Делитесь мыслями, ставьте лайки и обсуждайте публикации в комментариях. Во вкладке «Для Вас» — рекомендации, в «Подписках» — публикации тех, на кого Вы подписаны.' },
+    { ic: icon('editFill'), color: '#FF9500', title: 'Профиль и подписки',
+      text: 'Расскажите о себе, выберите юзернейм и подписывайтесь на интересных людей. Найти человека можно через поиск.' },
+    { ic: icon('chatsFill'), color: '#34C759', title: 'Личные сообщения',
+      text: 'Переписывайтесь один на один — новые сообщения приходят сразу, без обновления страницы.' },
+    { ic: icon('mailFill'), color: '#5856D6', title: 'Вход по почте',
+      text: 'Пароль не нужен: достаточно адреса почты и кода из письма.' },
+    { ic: icon('palette'), big: true, color: '#FF2D55', title: 'Цвет оформления',
+      text: 'Выберите один из двенадцати цветов — в него окрасятся кнопки, ссылки и значки.' },
+  ] },
 ];
 function openWhatsNew() {
   openSheet(`
@@ -867,13 +916,15 @@ function openWhatsNew() {
         <b>Что нового в связи</b>
         <span>Версия ${VERSION.replace(/^v/, '')}</span>
       </div>
-      <div class="kset-group wn-list">
-        ${CHANGES.map((c) => `
-          <div class="wn-item">
-            <span class="wn-ic ${c.big ? 'is-big' : ''}" style="background:${c.color}">${c.ic}</span>
-            <div class="wn-text"><b>${c.title}</b><p>${c.text}</p></div>
-          </div>`).join('')}
-      </div>
+      ${RELEASES.map((r) => `
+        <div class="kset-title">Версия ${r.version}</div>
+        <div class="kset-group wn-list">
+          ${r.items.map((c) => `
+            <div class="wn-item">
+              <span class="wn-ic ${c.big ? 'is-big' : ''}" style="background:${c.color}">${c.ic}</span>
+              <div class="wn-text"><b>${c.title}</b><p>${c.text}</p></div>
+            </div>`).join('')}
+        </div>`).join('')}
     </div>`, 'is-grouped');
 }
 
@@ -1025,7 +1076,8 @@ function markRead(chatId, lastAt) {
   if (c) c.unread = 0;
 }
 
-async function openChat(chatId, p) {
+function openChat(chatId, p) { return loading(openChatView(chatId, p)); }
+async function openChatView(chatId, p) {
   state.openChatId = chatId;
   state.otherReadAt = null;
   $$('#chat-list .chat-row').forEach((r) => {

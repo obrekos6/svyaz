@@ -82,10 +82,9 @@ svg { display: block; }
 .pages { position: absolute; inset: var(--top-h) 0 var(--bottom-h) var(--nav-w); }
 .page {
   position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
-  opacity: 0; visibility: hidden;
-  transition: opacity 0.16s ease-out, visibility 0s linear 0.16s;
+  visibility: hidden;
 }
-.page.is-shown { opacity: 1; visibility: visible; transition: opacity 0.16s ease-out, visibility 0s; }
+.page.is-shown { visibility: visible; }
 /* под карточками публикаций — серый фон кита */
 .page[data-page="feed"], .page[data-page="profile"], #user-view .overlay-body { background: var(--bg-grouped); }
 
@@ -230,7 +229,7 @@ svg { display: block; }
 .chip-like.is-on { background: rgba(255, 56, 60, 0.1); color: var(--red); }
 .chip-like.is-on .is-fill { opacity: 1; transform: scale(1); }
 .chip-like.is-on .is-line { opacity: 0; }
-.chip-like.pop .chip-ic { animation: likePop 0.35s var(--ease); }
+.chip-like.is-pop .chip-ic { animation: likePop 0.35s var(--ease); }
 @keyframes likePop { 40% { transform: scale(1.3); } }
 
 /* рекомендации справа (широкий ПК) */
@@ -312,7 +311,7 @@ svg { display: block; }
   .profile-actions .btn { flex: 1; min-width: 0; padding-left: 10px; padding-right: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .profile-row1 { min-width: 0; width: 100%; }
   .only-desk { display: none; }
-  .profile-actions .btn-icon { flex: 0 0 34px; }
+  .profile-actions .btn-icon { flex: 0 0 34px; padding: 0; }
   .stats { grid-column: 1 / -1; order: 3; justify-content: space-around; text-align: center; gap: 0; padding: 10px 0; border-top: 1px solid var(--sep); margin: 4px -16px 0; font-size: var(--t-foot); }
   .stats li { display: flex; flex-direction: column; }
   .stats b { font-size: var(--t-sub); }
@@ -391,10 +390,9 @@ button.set-row:hover { background: var(--fill-2); }
 .overlay {
   position: fixed; z-index: 40; top: 0; bottom: 0; left: var(--nav-w); right: 0;
   display: flex; flex-direction: column; background: var(--bg);
-  transform: translateX(100%); visibility: hidden;
-  transition: transform 0.32s var(--ease), visibility 0s linear 0.32s;
+  visibility: hidden;
 }
-.overlay.is-open { transform: none; visibility: visible; transition: transform 0.32s var(--ease), visibility 0s; }
+.overlay.is-open { visibility: visible; }
 .overlay-head {
   flex-shrink: 0; display: grid; grid-template-columns: 48px 1fr 48px; align-items: center;
   height: calc(52px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 6px 0;
@@ -410,8 +408,7 @@ button.set-row:hover { background: var(--fill-2); }
 /* шапка переписки — целая полоса во всю ширину (у нас без «капсул»): назад, имя по центру, аватар справа */
 .chat-view .overlay-head { grid-template-columns: 52px 1fr 52px; }
 @media (min-width: 768px) {
-  .chat-view { left: calc(var(--nav-w) + 380px); transform: none; opacity: 0; transition: opacity 0.16s, visibility 0s linear 0.16s; }
-  .chat-view.is-open { opacity: 1; transition: opacity 0.16s, visibility 0s; }
+  .chat-view { left: calc(var(--nav-w) + 380px); }
   .chat-view .back-btn { visibility: hidden; }
   .chat-view .overlay-head { height: 64px; padding: 0 10px; }
 }
@@ -768,3 +765,12 @@ button.kset-row:hover { background: rgba(120, 120, 128, 0.08); }
 .wn-ic.is-big svg { width: 34px; height: 34px; }
 .wn-text b { display: block; font-size: var(--t-body); line-height: var(--t-body-lh); font-weight: var(--w-semi); color: var(--l1); }
 .wn-text p { margin: 2px 0 0; font-size: var(--t-sub); line-height: var(--t-sub-lh); color: var(--l2); }
+
+/* полоска загрузки сверху — как в Instagram, цветом оформления: быстро до трети, дальше всё медленнее; по готовности — до конца и гаснет */
+.loadbar {
+  position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 200; pointer-events: none;
+  background: var(--blue);
+  transform: scaleX(0); transform-origin: 0 50%; opacity: 0;
+}
+.loadbar.is-loading { opacity: 1; transform: scaleX(0.85); transition: transform 6s cubic-bezier(0.05, 0.75, 0.2, 1); }
+.loadbar.is-done { opacity: 0; transform: scaleX(1); transition: transform 0.2s ease-out, opacity 0.3s ease-out 0.2s; }
