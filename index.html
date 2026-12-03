@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>связь</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <main class="auth" id="auth">
+    <button type="button" class="auth-back" id="code-back" aria-label="Назад">
+      <svg width="12" height="20" viewBox="0 0 12 20" fill="none"><path d="M10 2L2 10l8 8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Назад
+    </button>
+
+    <form class="screen is-shown" id="login-form" novalidate autocomplete="off">
+      <h1 class="auth-title">Войти в Связь</h1>
+      <p class="auth-subtitle" id="login-subtitle">Вход с помощью связь ID</p>
+
+      <div class="auth-outlined" id="email-box">
+        <input
+          id="auth-email"
+          type="email"
+          name="svyaz_email_field"
+          class="auth-outlined-input"
+          placeholder="ermolich@mail.ru"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
+          autocomplete="off"
+          data-form-type="other"
+        >
+        <label for="auth-email" class="auth-outlined-label" id="email-label">Почта</label>
+      </div>
+
+      <button type="submit" class="auth-btn" id="login-btn">Далее</button>
+    </form>
+
+    <!-- шаг 2: код из письма -->
+    <section class="screen" id="code-screen" inert>
+      <h1 class="auth-title">Введите код</h1>
+      <p class="auth-subtitle">Мы отправили код на почту<br><b id="code-email"></b></p>
+
+      <div class="code-cells" id="code-cells">
+        <input
+          id="code-input"
+          class="code-hidden-input"
+          type="text"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          pattern="[0-9]*"
+          aria-label="Код из письма"
+        >
+      </div>
+
+      <button type="button" class="auth-link" id="code-resend">Не пришёл код?</button>
+    </section>
+
+    <!-- шаг 3: новый аккаунт — имя и юзернейм -->
+    <form class="screen" id="setup-screen" novalidate autocomplete="off" inert data-form="setup">
+      <h1 class="auth-title">Расскажите о себе</h1>
+      <p class="auth-subtitle" id="setup-subtitle">Так Вас увидят в Связи</p>
+
+      <div class="auth-outlined" id="setup-name-box">
+        <input id="setup-name" class="auth-outlined-input" placeholder="Андрей" maxlength="48" autocomplete="off" spellcheck="false">
+        <label for="setup-name" class="auth-outlined-label">Имя</label>
+      </div>
+      <div class="auth-outlined" id="setup-username-box">
+        <input id="setup-username" class="auth-outlined-input" placeholder="ermolich" maxlength="24" autocapitalize="none" autocomplete="off" spellcheck="false">
+        <label for="setup-username" class="auth-outlined-label">Юзернейм</label>
+      </div>
+
+      <button type="submit" class="auth-btn" id="setup-btn">Готово</button>
+    </form>
+  </main>
+
+  <!-- ===================== приложение ===================== -->
+  <div class="app" id="app" hidden>
+    <!-- ПК: меню слева -->
+    <aside class="sidenav" id="sidenav">
+      <div class="logo"></div>
+      <nav class="sidenav-items" id="sidenav-items" aria-label="Разделы"></nav>
+      <button type="button" class="side-me rp" id="side-me"></button>
+    </aside>
+
+    <main class="pages">
+      <section class="page" data-page="feed" inert>
+        <div class="feed-wrap">
+          <div class="feed-col">
+            <!-- поиск людей — сверху ленты -->
+            <label class="search feed-search">
+              <span class="search-ic" id="search-ic"></span>
+              <input id="people-search" type="search" placeholder="Поиск" autocomplete="off" spellcheck="false" autocapitalize="none">
+              <button type="button" class="search-clear" id="search-clear" aria-label="Очистить" hidden></button>
+            </label>
+            <div class="people search-results" id="people-results" hidden></div>
+            <div id="feed-main">
+              <div class="feed-tabs" id="feed-tabs"></div>
+              <div class="feed-list" id="feed-list"></div>
+            </div>
+          </div>
+          <aside class="suggest" id="suggest"></aside>
+        </div>
+      </section>
+
+      <section class="page page-chats" data-page="chats" inert>
+        <div class="chat-pane-list">
+          <div class="chat-list-head"><b id="chat-me"></b></div>
+          <div class="chat-list-title">Сообщения</div>
+          <div class="people" id="chat-list"></div>
+        </div>
+        <div class="chat-pane-empty">
+          <span class="chat-empty-ic" id="chat-empty-ic"></span>
+          <b>Ваши сообщения</b>
+          <span class="muted">Найдите человека в поиске и напишите ему</span>
+        </div>
+      </section>
+
+      <!-- профиль и настройки — на одной странице, вкладками -->
+      <section class="page" data-page="profile" inert>
+        <div class="profile-wrap" id="profile-root"></div>
+      </section>
+    </main>
+
+    <!-- телефон: меню снизу -->
+    <nav class="bottomnav" id="bottomnav" aria-label="Разделы"></nav>
+
+    <!-- чужой профиль -->
+    <section class="overlay" id="user-view" inert>
+      <header class="overlay-head">
+        <button type="button" class="back-btn rp" id="user-back" aria-label="Назад"></button>
+        <b id="user-title"></b>
+        <span></span>
+      </header>
+      <div class="overlay-body"><div class="profile-wrap" id="user-body"></div></div>
+    </section>
+
+    <!-- переписка -->
+    <section class="overlay chat-view" id="chat-view" inert>
+      <header class="overlay-head">
+        <button type="button" class="back-btn rp" id="chat-back" aria-label="Назад"></button>
+        <button type="button" class="chat-title" id="chat-title"></button>
+        <span></span>
+      </header>
+      <div class="messages" id="messages"></div>
+      <form class="composer" id="msg-form">
+        <textarea id="msg-input" rows="1" maxlength="4000" placeholder="Сообщение"></textarea>
+        <button type="submit" class="send-btn rp" id="msg-send" aria-label="Отправить" disabled></button>
+      </form>
+    </section>
+
+    <!-- шторка (на ПК — окно по центру) -->
+    <div class="sheet-wrap" id="sheet-wrap" hidden>
+      <div class="sheet" id="sheet"><span class="sheet-grip"></span><div id="sheet-body"></div></div>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="icons.js"></script>
+  <script src="app.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,374 @@
+@font-face { font-family: 'SvyazFont'; src: url('fonts/SvyazFont-Display-Regular.otf') format('opentype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'SvyazFont'; src: url('fonts/SvyazFont-Display-Medium.otf') format('opentype'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'SvyazFont'; src: url('fonts/SvyazFont-Display-Bold.otf') format('opentype'); font-weight: 700; font-display: swap; }
+
+/* светлая тема (значения из RepoPart) */
+:root {
+  --font-main: 'SvyazFont', sans-serif;
+  --font-regular: 400;
+  --font-medium: 500;
+  --font-bold: 700;
+  --radius-normal: 24px;
+  --radius-pill: 999px;
+
+  --bg-primary: #F2F2F7;
+  --text-primary: #000000;
+  --text-secondary: rgba(60, 60, 67, 0.6);
+  --border-color: #E6E6E6;
+  --accent: #0088FF;
+  --accent-red: #FF383C;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  font-weight: var(--font-regular);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+}
+
+
+.auth-title {
+  margin: 0;
+  text-align: center;
+  font-size: 28px;
+  font-weight: var(--font-bold);
+  color: rgb(0, 0, 0);
+  line-height: 1.2;
+}
+
+.auth-subtitle {
+  margin: -12px 0 6px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: var(--font-regular);
+  color: rgba(60, 60, 67, 0.6);
+  line-height: 1.4;
+}
+
+/* =============================================
+   outlined input — 1:1 из RepoPart
+   ============================================= */
+.auth-outlined {
+  position: relative;
+  width: 100%;
+  height: 50px;
+  border-radius: var(--radius-normal);
+  background: var(--bg-primary);
+  box-shadow: inset 0 0 0 1.5px var(--border-color);
+  transition: box-shadow 0.18s ease-out;
+}
+
+/* Состояния определяет сам CSS, без JS:
+   НЕАКТИВНО = нет фокуса и пусто  → «Почта» в центре, серая тонкая обводка
+   АКТИВНО   = фокус ИЛИ есть текст → «Почта» сверху, синяя, обводка жирнее */
+.auth-outlined:focus-within,
+.auth-outlined:has(.auth-outlined-input:not(:placeholder-shown)),
+.auth-outlined:has(.auth-outlined-input:autofill) {
+  box-shadow: inset 0 0 0 2.5px var(--accent);
+}
+
+.auth-outlined.is-error,
+.auth-outlined.is-error:focus-within {
+  box-shadow: inset 0 0 0 2.5px var(--accent-red);
+}
+
+.auth-outlined.is-shaking {
+  animation: authShake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes authShake {
+  0%   { transform: translateX(0); }
+  15%  { transform: translateX(-8px); }
+  30%  { transform: translateX(7px); }
+  45%  { transform: translateX(-5px); }
+  60%  { transform: translateX(4px); }
+  75%  { transform: translateX(-2px); }
+  100% { transform: translateX(0); }
+}
+
+.auth-outlined-input {
+  width: 100%;
+  height: 100%;
+  display: block;
+  font-family: var(--font-main);
+  font-size: 1rem;
+  font-weight: var(--font-regular);
+  color: var(--text-primary);
+  background: transparent;
+  border: none;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: var(--radius-normal);
+  padding: 12px 16px;
+  line-height: 26px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.auth-outlined-input::placeholder {
+  color: transparent;
+  opacity: 1;
+  transition: color 0.15s ease-out;
+}
+
+.auth-outlined-input:focus::placeholder {
+  color: var(--text-secondary);
+}
+
+.auth-outlined-label {
+  position: absolute;
+  left: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-main);
+  font-size: 1rem;
+  font-weight: var(--font-regular);
+  color: var(--text-secondary);
+  line-height: 1;
+  padding: 0 6px;
+  background: transparent;
+  pointer-events: none;
+  transition:
+    top 0.18s ease-out,
+    font-size 0.18s ease-out,
+    color 0.18s ease-out,
+    background 0.18s ease-out;
+}
+
+.auth-outlined-input:focus + .auth-outlined-label,
+.auth-outlined-input:not(:placeholder-shown) + .auth-outlined-label,
+.auth-outlined-input:autofill + .auth-outlined-label {
+  top: 0;
+  font-size: 0.72rem;
+  font-weight: var(--font-medium);
+  background: var(--bg-primary);
+  color: var(--accent);
+}
+
+.auth-outlined.is-error .auth-outlined-label { color: var(--accent-red); }
+
+.auth-outlined-input:-webkit-autofill,
+.auth-outlined-input:-webkit-autofill:hover,
+.auth-outlined-input:-webkit-autofill:focus,
+.auth-outlined-input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px var(--bg-primary) inset !important;
+  box-shadow: 0 0 0 1000px var(--bg-primary) inset !important;
+  -webkit-text-fill-color: var(--text-primary) !important;
+  caret-color: var(--text-primary);
+  transition: background-color 9999s ease-out 0s;
+  border-radius: var(--radius-normal);
+}
+
+/* =============================================
+   кнопка-капсула
+   ============================================= */
+.auth-btn {
+  font-family: var(--font-main);
+  font-size: 17px;
+  font-weight: var(--font-medium);
+  color: rgb(255, 255, 255);
+  background: var(--accent);
+  border: none;
+  border-radius: var(--radius-pill);
+  width: 100%;
+  height: 50px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Android-ripple: круг растёт из точки нажатия */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  transform: scale(0);
+  pointer-events: none;
+  z-index: -1;
+  animation: rippleGrow 0.45s cubic-bezier(0.2, 0, 0, 1) forwards;
+  transition: opacity 0.3s ease-out;
+}
+
+.ripple.is-fading { opacity: 0; }
+
+@keyframes rippleGrow {
+  to { transform: scale(1); }
+}
+.auth-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.auth-subtitle.is-error { color: var(--accent-red); }
+
+/* =============================================
+   экраны: все лежат в одной ячейке сетки, друг на друге.
+   Раскладка никогда не меняется — двигаются только opacity/transform,
+   поэтому переход не прыгает, как ни жми.
+   ============================================= */
+.auth {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 0;
+  overflow: hidden;
+}
+
+.screen {
+  grid-area: 1 / 1;
+  align-self: center;
+  justify-self: center;
+  width: 100%;
+  max-width: 420px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+
+  opacity: 1;
+  transform: translateX(0);
+  visibility: visible;
+  transition:
+    opacity 0.28s ease-out,
+    transform 0.32s cubic-bezier(0.2, 0, 0, 1),
+    visibility 0s linear 0s;
+}
+
+.screen:not(.is-shown) {
+  opacity: 0;
+  transform: translateX(48px);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease-out,
+    transform 0.32s cubic-bezier(0.2, 0, 0, 1),
+    visibility 0s linear 0.32s;
+}
+
+.screen.is-left:not(.is-shown) { transform: translateX(-48px); }
+
+.auth-back {
+  position: fixed;
+  z-index: 5;
+  top: max(16px, env(safe-area-inset-top));
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-family: var(--font-main);
+  font-size: 17px;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease-out, visibility 0s linear 0.2s;
+}
+
+.auth.on-code .auth-back {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.2s ease-out, visibility 0s;
+}
+
+.auth-subtitle b {
+  font-weight: var(--font-medium);
+  color: var(--text-primary);
+}
+
+/* =============================================
+   ячейки кода
+   ============================================= */
+.code-cells {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  cursor: text;
+}
+
+.code-cell {
+  width: 46px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--bg-primary);
+  box-shadow: inset 0 0 0 1.5px var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: var(--font-medium);
+  color: var(--text-primary);
+  transition: box-shadow 0.18s ease-out;
+}
+
+.code-cell.is-active,
+.code-cell.is-filled { box-shadow: inset 0 0 0 2.5px var(--accent); }
+
+.code-cell.is-active::after {
+  content: '';
+  width: 2px;
+  height: 26px;
+  background: var(--accent);
+  border-radius: 1px;
+  animation: caretBlink 1s steps(1) infinite;
+}
+
+@keyframes caretBlink { 50% { opacity: 0; } }
+
+.code-cells.is-error .code-cell { box-shadow: inset 0 0 0 2.5px var(--accent-red); }
+.code-cells.is-shaking { animation: authShake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+
+.code-hidden-input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  border: none;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 16px; /* чтобы iOS не зумил */
+}
+
+.auth-link {
+  margin-top: 8px;
+  align-self: center;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-family: var(--font-main);
+  font-size: 15px;
+  font-weight: var(--font-medium);
+  cursor: pointer;
+}
+
+.auth-link:disabled { color: var(--text-secondary); cursor: default; }
+
+@media (max-width: 360px) {
+  .code-cells { gap: 6px; }
+  .code-cell { width: 40px; height: 50px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
