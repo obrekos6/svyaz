@@ -32,6 +32,9 @@ const LOGO_SVG = '<svg viewBox="0 0 28 28" aria-hidden="true"><path fill="curren
 $$('.logo').forEach((el) => { el.innerHTML = `<span class="logo-ic">${LOGO_SVG}</span><span class="logo-word">связь</span>`; });
 
 // ---------- цвет оформления (как выбор темы в Telegram): 12 цветов кита ----------
+// версия сайта: показывается в настройках
+const VERSION = 'v1.0.0 beta';
+
 const ACCENTS = [
   ['Синий', '#0088FF'], ['Голубой', '#00C0E8'], ['Бирюзовый', '#00C3D0'], ['Мятный', '#00C8B3'],
   ['Зелёный', '#34C759'], ['Жёлтый', '#FFCC00'], ['Оранжевый', '#FF8D28'], ['Красный', '#FF383C'],
@@ -843,12 +846,12 @@ function openSettings() {
       <div class="kset-title">Аккаунт</div>
       <div class="kset-group">
         <div class="kset-row is-static"><span class="sq" style="background:#0088FF">${icon('mailFill')}</span><span class="kset-label">Почта</span><span class="kset-value">${esc(state.email)}</span></div>
-        ${setRow('set-about', 'infoFill', '#8E8E93', 'О связи', '<span class="kset-value">бета</span>')}
+        ${setRow('set-about', 'infoFill', '#8E8E93', 'О связи', `<span class="kset-value">${VERSION}</span>`)}
       </div>
       <div class="kset-group">
         <button type="button" class="kset-row is-danger rp" id="set-logout"><span class="sq" style="background:#FF383C">${icon('logoutFill')}</span><span class="kset-label">Выйти</span></button>
       </div>
-      <p class="kset-foot">связь · бета</p>
+      <p class="kset-foot">связь ${VERSION}</p>
     </div>`, 'is-grouped');
   $('#set-edit').onclick = openEditProfile;
   $('#set-share').onclick = () => {
@@ -856,7 +859,7 @@ function openSettings() {
     if (navigator.share) navigator.share({ text }).catch(() => {});
     else { navigator.clipboard?.writeText(`@${state.me.username}`); toast('Юзернейм скопирован'); }
   };
-  $('#set-about').onclick = () => confirmBox({ title: 'связь', text: 'Бета-версия. Публикации, подписки и личные сообщения.', ok: 'Понятно', onOk: () => {} });
+  $('#set-about').onclick = () => confirmBox({ title: 'связь', text: `Версия ${VERSION}. Публикации, подписки и личные сообщения.`, ok: 'Понятно', onOk: () => {} });
   $('#accents').addEventListener('click', (e) => {
     const b = e.target.closest('[data-accent]');
     if (!b) return;
