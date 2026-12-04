@@ -43,9 +43,12 @@ document.addEventListener('pointerdown', (e) => {
     const x = e.clientX - r.left;
     const y = e.clientY - r.top;
     const radius = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y));
+    // как в Telegram: круг сразу во всю высоту кнопки, поэтому волна расходится только влево и вправо
+    const start = Math.min(1, Math.max(y, r.height - y) / radius);
 
     const wave = document.createElement('span');
     wave.className = 'ripple';
+    wave.style.setProperty('--s0', start.toFixed(3));
     wave.style.width = wave.style.height = radius * 2 + 'px';
     wave.style.left = x - radius + 'px';
     wave.style.top = y - radius + 'px';

@@ -27,13 +27,18 @@ const avatar = (p, size = 32) => {
   return `<span class="avatar" style="--s:${size}px;--c:${colorFor(seed)}"><span class="ava-l">${esc(letter)}</span></span>`;
 };
 
+// галочка подтверждённого аккаунта — значок Telegram (Peer Info / VerifiedIcon), цвета оформления.
+// Ставит и снимает только админ (проверяет база).
+const VERIFIED_SVG = '<svg viewBox="0 0 56 56" aria-hidden="true"><path fill="currentColor" d="M1.26539 29.9771C1.74019 31.4384 3.00745 32.7056 5.54196 35.2401L6.99942 36.6976V38.7594C6.99942 42.3437 6.99942 44.1359 7.69698 45.5049C8.31057 46.7091 9.28965 47.6882 10.4939 48.3018C11.8629 48.9994 13.6551 48.9994 17.2394 48.9994H19.3012L20.7589 50.4571C23.2934 52.9916 24.5607 54.2588 26.022 54.7336C27.3074 55.1513 28.692 55.1513 29.9774 54.7336C31.4387 54.2588 32.7059 52.9916 35.2404 50.4571L36.6981 48.9994H38.7594C42.3438 48.9994 44.1359 48.9994 45.505 48.3018C46.7092 47.6882 47.6883 46.7091 48.3019 45.5049C48.9994 44.1359 48.9994 42.3437 48.9994 38.7594V36.6981L50.4574 35.2401C52.9919 32.7056 54.2591 31.4384 54.7339 29.9771C55.1516 28.6917 55.1516 27.307 54.7339 26.0217C54.2591 24.5603 52.9919 23.2931 50.4574 20.7586L48.9994 19.3006V17.2394C48.9994 13.655 48.9994 11.8629 48.3019 10.4938C47.6883 9.28959 46.7092 8.31051 45.505 7.69692C44.1359 6.99936 42.3438 6.99936 38.7594 6.99936H36.6981L35.2404 5.54165C32.7059 3.00714 31.4387 1.73989 29.9774 1.26508C28.692 0.847434 27.3074 0.847434 26.022 1.26508C24.5607 1.73989 23.2934 3.00714 20.7589 5.54165L19.3012 6.99936H17.2394C13.6551 6.99936 11.8629 6.99936 10.4939 7.69692C9.28965 8.31051 8.31057 9.28959 7.69698 10.4938C6.99942 11.8629 6.99942 13.655 6.99942 17.2394V19.3011L5.54196 20.7586C3.00745 23.2931 1.74019 24.5603 1.26539 26.0217C0.847736 27.307 0.847736 28.6917 1.26539 29.9771Z"/><path fill="#fff" transform="translate(-4 -4)" d="M23.1972 31.4693C22.2599 30.5321 20.7403 30.5321 19.803 31.4693C18.8658 32.4066 18.8658 33.9262 19.803 34.8635L23.1972 31.4693ZM28.5001 40.1664L26.803 41.8635C27.7403 42.8007 29.2599 42.8007 30.1972 41.8635L28.5001 40.1664ZM44.1972 27.8635C45.1344 26.9262 45.1344 25.4066 44.1972 24.4693C43.2599 23.5321 41.7403 23.5321 40.803 24.4693L44.1972 27.8635ZM19.803 34.8635L26.803 41.8635L30.1972 38.4694L23.1972 31.4693L19.803 34.8635ZM30.1972 41.8635L44.1972 27.8635L40.803 24.4693L26.803 38.4694L30.1972 41.8635Z"/></svg>';
+const vbadge = (p) => (p?.verified ? `<span class="vbadge" role="img" aria-label="Подтверждённый аккаунт" title="Подтверждённый аккаунт">${VERIFIED_SVG}</span>` : '');
+
 // логотип связи (Logo.jsx из старой связи)
 const LOGO_SVG = '<svg viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M20.5648 6.098C24.306 7.27476 27 10.5546 27 14.4177C27 17.1829 25.7305 19.4506 23.5719 21.0631C23.2958 21.2689 23.0432 22.4114 23.6595 23.372C24.2724 24.3326 25.0401 24.7718 24.6563 24.9364C24.4172 25.0394 23.0163 25.0874 22.0061 24.511C20.5614 23.6842 20.154 22.8608 19.8442 22.9329C19.0999 23.1078 18.3187 23.2005 17.5172 23.2005C15.7426 23.2005 14.0824 22.7476 12.6614 21.9654C18.1133 21.413 22.3967 17.0937 22.3967 11.7828C22.3967 9.67288 21.7198 7.72076 20.5648 6.098ZM11.4828 3C16.7192 3 20.9655 6.93168 20.9655 11.7828C20.9655 16.6339 16.7192 20.5656 11.4828 20.5656C10.6813 20.5656 9.90005 20.473 9.15585 20.298C8.84604 20.226 8.43858 21.0494 6.99394 21.8762C5.9837 22.4526 4.58284 22.4045 4.34375 22.3016C3.95986 22.1369 4.72764 21.6978 5.34052 20.7372C5.95676 19.7765 5.7042 18.6341 5.42807 18.4282C3.26953 16.8158 2 14.548 2 11.7828C2 6.93168 6.24636 3 11.4828 3Z"/></svg>';
 $$('.logo').forEach((el) => { el.innerHTML = `<span class="logo-ic">${LOGO_SVG}</span><span class="logo-word">связь</span>`; });
 
 // ---------- цвет оформления (как выбор темы в Telegram): 12 цветов кита ----------
 // версия сайта: показывается в настройках
-const VERSION = 'v1.1.2 beta';
+const VERSION = 'v1.2.0 beta';
 
 const ACCENTS = [
   ['Синий', '#0088FF'], ['Голубой', '#00C0E8'], ['Бирюзовый', '#00C3D0'], ['Мятный', '#00C8B3'],
@@ -108,6 +113,9 @@ const state = {
   tab: 'feed', feedMode: 'rec',
   openChatId: null, chatChannel: null, inboxChannel: null,
   profiles: new Map(), following: new Set(),
+  isAdmin: false,
+  social: true, // в базе есть 005_social.sql (ответы, репосты, блокировка)
+  blocked: new Set(), replyTo: null,
 };
 const cacheProfiles = (rows) => (rows || []).forEach((r) => r && state.profiles.set(r.id, r));
 
@@ -122,7 +130,7 @@ const toast = (text) => {
 
 // ошибка для человека: сработало ограничение частоты в базе — так и говорим
 const errText = (error, fallback) =>
-  error?.code === 'PT429' ? (error.message || 'Слишком часто. Подождите немного') : fallback;
+  ['PT429', 'PT403', 'PT404'].includes(error?.code) ? (error.message || fallback) : fallback;
 
 const skeleton = (n) => Array.from({ length: n }, () => '<div class="skeleton"><span></span><span></span><span></span></div>').join('');
 const empty = (title, text) => `<div class="empty"><b>${esc(title)}</b><span>${esc(text)}</span></div>`;
@@ -132,15 +140,29 @@ const empty = (title, text) => `<div class="empty"><b>${esc(title)}</b><span>${e
 // =====================================================================
 async function startApp(user) {
   state.email = user.email;
-  let { data: me } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+  let [{ data: me, error }] = await Promise.all([sb.from('profiles').select(PCOLS).eq('id', user.id).maybeSingle(), loadBlocks()]);
+  if (error?.code === '42703') {
+    // в базе ещё нет галочки (не выполнен 004_admin.sql) — работаем без неё
+    PCOLS = PCOLS.replace(',verified', '');
+    FCOLS = FCOLS.replace(',verified', '');
+    ({ data: me } = await sb.from('profiles').select(PCOLS).eq('id', user.id).maybeSingle());
+  }
   if (!me) {
     await sb.from('profiles').upsert({ id: user.id });
-    ({ data: me } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle());
+    ({ data: me } = await sb.from('profiles').select(PCOLS).eq('id', user.id).maybeSingle());
   }
   state.me = me;
+  if (me) restoreCache();
   cacheProfiles([me]);
+  checkAdmin();
   if (!me?.username) { openSetup(); return; }
   showApp();
+}
+
+// админ ли я — решает база (таблица admins); сайт только показывает или прячет пункт в настройках
+async function checkAdmin() {
+  const { data, error } = await sb.rpc('is_admin');
+  state.isAdmin = !error && data === true;
 }
 
 function openSetup() {
@@ -173,7 +195,7 @@ $('#setup-screen').addEventListener('submit', async (e) => {
   if (!name) return shakeBox($('#setup-name-box'), sub, 'Введите имя');
   if (!USERNAME_RE.test(username)) return shakeBox($('#setup-username-box'), sub, 'Юзернейм: 3–24 символа, латиница, цифры и _');
   btn.disabled = true;
-  const { data, error } = await sb.from('profiles').update({ name, username }).eq('id', state.me.id).select().single();
+  const { data, error } = await sb.from('profiles').update({ name, username }).eq('id', state.me.id).select(PCOLS).single();
   btn.disabled = false;
   if (error) return shakeBox($('#setup-username-box'), sub, error.code === '23505' ? 'Этот юзернейм уже занят' : 'Не получилось сохранить. Попробуйте ещё раз');
   state.me = data; cacheProfiles([data]);
@@ -217,22 +239,29 @@ document.addEventListener('click', (e) => {
 $('#side-me').onclick = () => selectTab('profile');
 
 function renderSideMe() {
-  $('#side-me').innerHTML = `${avatar(state.me, 32)}<span class="side-me-text"><b>${esc(state.me.name)}</b><span>@${esc(state.me.username)}</span></span>`;
+  $('#side-me').innerHTML = `${avatar(state.me, 32)}<span class="side-me-text"><b>${esc(state.me.name)}${vbadge(state.me)}</b><span>@${esc(state.me.username)}</span></span>`;
 }
 
 // ---------- полоска загрузки сверху (как в Instagram): экран меняется сразу, полоска — пока грузятся данные ----------
+// Как в Telegram: если всё загрузилось быстрее 0,3 с, полоски не видно вовсе.
 const loadbar = (() => {
-  let n = 0;
+  let n = 0, timer = null, shown = false;
   const el = () => $('#loadbar');
   return {
     start() {
       if (n++ > 0) return;
-      const b = el();
-      b.className = 'loadbar'; void b.offsetWidth;
-      b.classList.add('is-loading');
+      timer = setTimeout(() => {
+        timer = null; shown = true;
+        const b = el();
+        b.className = 'loadbar'; void b.offsetWidth;
+        b.classList.add('is-loading');
+      }, 300);
     },
     done() {
       if (n === 0 || --n > 0) return;
+      if (timer) { clearTimeout(timer); timer = null; return; }
+      if (!shown) return;
+      shown = false;
       const b = el();
       b.classList.remove('is-loading');
       b.classList.add('is-done');
@@ -244,6 +273,83 @@ async function loading(promise) {
   try { return await promise; } finally { loadbar.done(); }
 }
 
+// уже виденное показываем сразу из памяти (как Telegram), свежие данные подтягиваем тихо;
+// то, что пришло впервые, появляется мягко (класс .appear)
+const cache = {
+  feed: {}, grid: new Map(), stats: new Map(), msgs: new Map(), comments: new Map(), people: null,
+  time: {}, // ключ → когда последний раз брали из сети
+};
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// ---------- экономия Supabase: каждый запрос, каждый байт и каждое событие realtime на счету ----------
+// недавно загруженное в сеть заново не просим
+const fresh = (k, ttl) => Date.now() - (cache.time[k] || 0) < ttl;
+const stamp = (k) => { cache.time[k] = Date.now(); };
+const unstamp = (k) => { delete cache.time[k]; };
+const MIN = 60e3;
+// берём только нужные поля, а не всё подряд (select *)
+let PCOLS = 'id,username,name,bio,verified';
+let FCOLS = 'id,body,created_at,author_id,username,name,likes,comments,liked,verified,reposts,reposted';
+let MCOLS = 'id,chat_id,sender_id,body,created_at,reply_to,fwd_from';
+let CCOLS = 'id,author_id,body,created_at,parent_id';
+const PAGE = 60; // сообщений за раз; более старые — при прокрутке вверх
+
+// профили, которых ещё нет в памяти, — одним запросом
+async function needProfiles(ids) {
+  const need = [...new Set(ids)].filter((id) => id && !state.profiles.has(id));
+  if (!need.length) return;
+  const { data } = await sb.from('profiles').select(PCOLS).in('id', need);
+  cacheProfiles(data);
+}
+
+// ---------- память на устройстве: после перезагрузки всё видно сразу и не скачивается заново ----------
+// хранится только в этом браузере, у этого пользователя, и стирается при выходе из аккаунта
+const STORE_PREFIX = 'svyaz-cache-v1:';
+let persistTimer = null;
+let persistOff = false;
+function persist() { clearTimeout(persistTimer); persistTimer = setTimeout(saveCache, 800); }
+function saveCache() {
+  clearTimeout(persistTimer);
+  if (!state.me || persistOff) return;
+  // отметки времени старше часа уже ничего не решают — не храним
+  const now = Date.now();
+  for (const k in cache.time) if (now - cache.time[k] > 60 * MIN) delete cache.time[k];
+  const data = {
+    time: cache.time, feed: cache.feed, people: cache.people,
+    grid: [...cache.grid].slice(-20), stats: [...cache.stats].slice(-50), comments: [...cache.comments].slice(-30),
+    profiles: [...state.profiles.values()].slice(-300),
+    chats: state.chats || null,
+    msgs: [...cache.msgs].slice(-30).map(([k, v]) => [k, { list: v.list.slice(-100), complete: !!v.complete && v.list.length <= 100, syncedTo: v.syncedTo }]),
+  };
+  const key = STORE_PREFIX + state.me.id;
+  try { localStorage.setItem(key, JSON.stringify(data)); } catch {
+    try { data.msgs = []; data.comments = []; localStorage.setItem(key, JSON.stringify(data)); } catch { /* память браузера заполнена — не сохраняем */ }
+  }
+}
+function restoreCache() {
+  try {
+    const d = JSON.parse(localStorage.getItem(STORE_PREFIX + state.me.id) || 'null');
+    if (!d) return;
+    cache.time = d.time || {};
+    cache.feed = d.feed || {};
+    cache.people = d.people || null;
+    cache.grid = new Map(d.grid || []);
+    cache.stats = new Map(d.stats || []);
+    cache.comments = new Map(d.comments || []);
+    cache.msgs = new Map(d.msgs || []);
+    (d.profiles || []).forEach((p) => { if (p && !state.profiles.has(p.id)) state.profiles.set(p.id, p); });
+    state.chats = d.chats || null;
+    delete cache.time.chats;
+  } catch { /* испорченную память просто не используем */ }
+}
+function clearCache() {
+  Object.keys(localStorage).filter((k) => k.startsWith(STORE_PREFIX)).forEach((k) => localStorage.removeItem(k));
+}
+// ушли со вкладки или закрыли — сохраняем сразу
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveCache(); });
+window.addEventListener('pagehide', saveCache);
+const appear = (el) => { if (!el) return; el.classList.remove('appear'); void el.offsetWidth; el.classList.add('appear'); };
+
 function selectTab(id) {
   const same = state.tab === id;
   state.tab = id;
@@ -254,7 +360,7 @@ function selectTab(id) {
   document.body.dataset.tab = id;
   const page = $(`.page[data-page="${id}"]`);
   if (same) page.scrollTo({ top: 0, behavior: 'smooth' });
-  if (id === 'feed' && (same || !page.dataset.loaded)) loading(loadFeed());
+  if (id === 'feed' && (same || !page.dataset.loaded)) loading(loadFeed(same)); // повторное нажатие — обновить
   if (id === 'chats') loading(loadChats());
   if (id === 'profile') loading(renderMyProfile());
 }
@@ -265,9 +371,26 @@ function showApp() {
   document.body.classList.add('in-app');
   buildNav();
   renderSideMe();
-  loadFollowing();
+  state.followingReady = loadFollowing();
   selectTab('feed');
+  updateChatsDot();
+  loadChats(); // один раз при запуске: красная точка у «Сообщений» — по правде, а не по старой памяти
   subscribeInbox();
+}
+
+// кого я заблокировал; заодно узнаём, выполнен ли в базе 005_social.sql
+async function loadBlocks() {
+  const { data, error } = await sb.from('blocks').select('blocked_id');
+  if (error) {
+    if (['42P01', 'PGRST205', 'PGRST200'].includes(error.code)) {
+      state.social = false;
+      FCOLS = FCOLS.replace(',reposts,reposted', '');
+      MCOLS = 'id,chat_id,sender_id,body,created_at';
+      CCOLS = 'id,author_id,body,created_at';
+    }
+    return;
+  }
+  state.blocked = new Set((data || []).map((x) => x.blocked_id));
 }
 
 async function loadFollowing() {
@@ -292,28 +415,41 @@ function buildFeedTabs() {
 }
 
 let feedToken = 0;
-async function loadFeed() {
+async function loadFeed(force = false) {
   $('.page[data-page="feed"]').dataset.loaded = '1';
   if (!$('#feed-tabs .feed-tab')) buildFeedTabs();
   $$('#feed-tabs .feed-tab').forEach((b) => b.classList.toggle('is-active', b.dataset.mode === state.feedMode));
   const list = $('#feed-list');
   const token = ++feedToken;
-  list.innerHTML = skeleton(2);
+  const mode = state.feedMode;
+  const cached = cache.feed[mode];
+  if (cached) renderFeed(list, mode, cached); else list.innerHTML = skeleton(2);
   loadSuggest();
+  // загружали меньше минуты назад — в сеть не ходим (обновить — нажать на «Ленту» ещё раз)
+  if (cached && !force && fresh('feed-' + mode, MIN)) return;
   let rows = [], error = null;
-  if (state.feedMode === 'rec') {
-    ({ data: rows, error } = await sb.rpc('recommended_feed', { p_limit: 40, p_offset: 0 }));
-  } else if (state.feedMode === 'new') {
-    ({ data: rows, error } = await sb.from('post_feed').select('*').order('created_at', { ascending: false }).limit(40));
+  if (mode === 'rec') {
+    ({ data: rows, error } = await sb.rpc('recommended_feed', { p_limit: 30, p_offset: 0 }).select(FCOLS));
+  } else if (mode === 'new') {
+    ({ data: rows, error } = await sb.from('post_feed').select(FCOLS).order('created_at', { ascending: false }).limit(30));
   } else {
-    await loadFollowing();
+    await state.followingReady;
     const ids = [...state.following];
-    if (ids.length) ({ data: rows, error } = await sb.from('post_feed').select('*').in('author_id', ids).order('created_at', { ascending: false }).limit(40));
+    if (ids.length) ({ data: rows, error } = await sb.from('post_feed').select(FCOLS).in('author_id', ids).order('created_at', { ascending: false }).limit(30));
   }
   if (token !== feedToken) return;
-  if (error) { list.innerHTML = empty('Не удалось загрузить ленту', 'Проверьте соединение'); return; }
-  if (!rows?.length) {
-    list.innerHTML = state.feedMode === 'follow'
+  if (error) { if (!cached) list.innerHTML = empty('Не удалось загрузить ленту', 'Проверьте соединение'); return; }
+  stamp('feed-' + mode);
+  rows = rows || [];
+  if (cached && same(cached, rows)) { persist(); return; } // ничего не изменилось — экран не трогаем
+  cache.feed[mode] = rows;
+  renderFeed(list, mode, rows);
+  if (!cached) appear(list);
+  persist();
+}
+function renderFeed(list, mode, rows) {
+  if (!rows.length) {
+    list.innerHTML = mode === 'follow'
       ? empty('Пока пусто', 'Подпишитесь на кого-нибудь — их публикации появятся здесь')
       : empty('Публикаций пока нет', 'Нажмите «Создать», чтобы написать первую');
     return;
@@ -340,10 +476,12 @@ function postCard(p) {
           <span class="chip-ic"><span class="is-line">${icon('heart')}</span><span class="is-fill">${icon('heartFill')}</span></span><span class="chip-n n-likes"></span>
         </button>
         <button type="button" class="chip chip-comment rp" aria-label="Комментарии"><span class="chip-ic">${icon('comment')}</span><span class="chip-n n-comments"></span></button>
+        ${p.reposts === undefined ? '' : `<button type="button" class="chip chip-repost rp ${p.reposted ? 'is-on' : ''}" aria-label="Репосты" ${p.author_id === state.me.id ? 'disabled' : ''}><span class="chip-ic">${icon('repost')}</span><span class="chip-n n-reposts"></span></button>`}
         <button type="button" class="chip chip-share rp" aria-label="Поделиться"><span class="chip-ic">${icon('share')}</span></button>
       </footer>
     </article>`);
   el.querySelector('.post-name').textContent = p.name || p.username;
+  el.querySelector('.post-name').insertAdjacentHTML('beforeend', vbadge(p));
   el.querySelector('.post-user').textContent = '@' + p.username;
   el.querySelector('.post-body').innerHTML = emojify(p.body);
   el._post = p;
@@ -354,6 +492,8 @@ function renderCounts(el) {
   const p = el._post;
   el.querySelector('.n-likes').textContent = p.likes ? compact(p.likes) : '';
   el.querySelector('.n-comments').textContent = p.comments ? compact(p.comments) : '';
+  const r = el.querySelector('.n-reposts');
+  if (r) r.textContent = p.reposts ? compact(p.reposts) : '';
 }
 
 document.addEventListener('click', (e) => {
@@ -363,6 +503,7 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('.post-author')) { openUser(p.author_id); return; }
   if (e.target.closest('.chip-like')) { toggleLike(p); return; }
   if (e.target.closest('.chip-comment')) { openPost(p); return; }
+  if (e.target.closest('.chip-repost')) { toggleRepost(p); return; }
   if (e.target.closest('.chip-share')) { sharePost(p); return; }
   if (e.target.closest('.post-more')) postMenu(p, e.target.closest('.post-more'));
 });
@@ -375,6 +516,39 @@ document.addEventListener('dblclick', (e) => {
   body.appendChild(heart);
   setTimeout(() => heart.remove(), 750);
 });
+
+// ---------- репост (как в TikTok): публичный, виден во вкладке «Репосты» профиля ----------
+const repostBusy = new Set();
+async function toggleRepost(p) {
+  if (p.author_id === state.me.id || repostBusy.has(p.id)) return;
+  repostBusy.add(p.id);
+  const on = !p.reposted;
+  setRepost(p, on);
+  const { error } = on
+    ? await sb.from('reposts').insert({ user_id: state.me.id, post_id: p.id })
+    : await sb.from('reposts').delete().eq('user_id', state.me.id).eq('post_id', p.id);
+  repostBusy.delete(p.id);
+  if (error && error.code !== '23505') { setRepost(p, !on); toast(errText(error, 'Не получилось')); return; }
+  toast(on ? 'Репост — в Вашем профиле' : 'Репост отменён');
+  // своя вкладка «Репосты» — правим память сами, без запроса
+  const key = 'r:' + state.me.id;
+  const list = cache.grid.get(key);
+  if (list) cache.grid.set(key, on ? [{ ...p }, ...list.filter((x) => x.id !== p.id)] : list.filter((x) => x.id !== p.id));
+  persist();
+}
+function setRepost(p, on) {
+  p.reposted = on;
+  p.reposts = Math.max(0, (p.reposts || 0) + (on ? 1 : -1));
+  // одна публикация может лежать в нескольких списках памяти — правим везде
+  const fix = (x) => { if (x.id === p.id && x !== p) { x.reposted = p.reposted; x.reposts = p.reposts; } };
+  Object.values(cache.feed).forEach((rows) => rows.forEach(fix));
+  cache.grid.forEach((rows) => rows.forEach(fix));
+  $$(`.post[data-id="${p.id}"]`).forEach((card) => {
+    card._post.reposted = p.reposted; card._post.reposts = p.reposts;
+    card.querySelector('.chip-repost')?.classList.toggle('is-on', on);
+    renderCounts(card);
+  });
+}
 
 function sharePost(p) {
   const text = `${p.name || p.username} в связи:\n${p.body}`;
@@ -448,15 +622,24 @@ document.addEventListener('keydown', (e) => {
 function postMenu(p, anchor) {
   const mine = p.author_id === state.me.id;
   const items = [{ label: 'Копировать текст', icon: 'copy', onClick: () => { navigator.clipboard?.writeText(p.body); toast('Скопировано'); } }];
+  if (!mine && p.reposts !== undefined) items.unshift({ label: p.reposted ? 'Отменить репост' : 'Репост', icon: 'repost', onClick: () => toggleRepost(p) });
   if (!mine) items.push({ label: 'Профиль автора', icon: 'profile', onClick: () => openUser(p.author_id) });
+  if (!mine && state.isAdmin) items.push({ label: 'Удалить как админ', icon: 'trashLine', danger: true, onClick: () => confirmBox({
+    title: 'Удалить чужую публикацию?', text: `Автор — @${p.username}. Её нельзя будет восстановить.`, ok: 'Удалить', danger: true, onOk: () => deletePost(p),
+  }) });
   if (mine) items.push({ label: 'Удалить', icon: 'trashLine', danger: true, onClick: () => confirmBox({
     title: 'Удалить публикацию?', text: 'Её нельзя будет восстановить.', ok: 'Удалить', danger: true, onOk: () => deletePost(p),
   }) });
   popMenu(anchor, items);
 }
 async function deletePost(p) {
-  const { error } = await sb.from('posts').delete().eq('id', p.id);
-  if (error) { toast('Не получилось удалить'); return; }
+  const { error, count } = await sb.from('posts').delete({ count: 'exact' }).eq('id', p.id);
+  if (error || count === 0) { toast('Не получилось удалить'); return; }
+  Object.keys(cache.feed).forEach((m) => { cache.feed[m] = cache.feed[m].filter((x) => x.id !== p.id); });
+  cache.grid.forEach((rows, k) => cache.grid.set(k, rows.filter((x) => x.id !== p.id)));
+  const st = cache.stats.get(p.author_id);
+  if (st) st.posts = Math.max(0, st.posts - 1);
+  persist();
   $$(`.post[data-id="${p.id}"]`).forEach((c) => {
     const list = c.parentElement;
     c.remove();
@@ -493,25 +676,52 @@ function syncLike(p, pop) {
   });
 }
 
+// ---------- люди в связи: один список на рекомендации справа и на пустой поиск, из сети — раз в 5 минут ----------
+let peopleReq = null;
+async function getPeople() {
+  if (cache.people && fresh('people', 5 * MIN)) return cache.people;
+  peopleReq = peopleReq || sb.from('profiles').select(PCOLS).not('username', 'is', null).order('created_at', { ascending: false }).limit(30)
+    .then(({ data, error }) => {
+      peopleReq = null;
+      if (!error) { cache.people = data || []; stamp('people'); cacheProfiles(data); persist(); }
+      return cache.people || [];
+    });
+  return peopleReq;
+}
+const others = (rows) => (rows || []).filter((p) => p.id !== state.me.id);
+
 // ---------- рекомендации людей справа (ПК) ----------
 async function loadSuggest() {
   const box = $('#suggest');
   if (!isDesktop()) return;
-  const { data } = await sb.from('profiles').select('*').neq('id', state.me.id).not('username', 'is', null).order('created_at', { ascending: false }).limit(12);
-  const people = (data || []).filter((p) => !state.following.has(p.id)).slice(0, 5);
-  cacheProfiles(data);
-  box.innerHTML = `
+  const draw = (rows) => {
+    const people = others(rows).filter((p) => !state.following.has(p.id)).slice(0, 5);
+    box.innerHTML = `
     <button type="button" class="person is-me" data-user="${state.me.id}">
-      ${avatar(state.me, 44)}<span class="person-main"><b>${esc(state.me.username)}</b><span class="muted">${esc(state.me.name)}</span></span>
+      ${avatar(state.me, 44)}<span class="person-main"><b>${esc(state.me.username)}${vbadge(state.me)}</b><span class="muted">${esc(state.me.name)}</span></span>
     </button>
     ${people.length ? '<div class="suggest-title">Рекомендации для Вас</div>' : ''}
     ${people.map((p) => `
       <div class="person">
-        <button type="button" class="person-link" data-user="${p.id}">${avatar(p, 44)}<span class="person-main"><b>${esc(p.username)}</b><span class="muted">${esc(p.name || '')}</span></span></button>
+        <button type="button" class="person-link" data-user="${p.id}">${avatar(p, 44)}<span class="person-main"><b>${esc(p.username)}${vbadge(p)}</b><span class="muted">${esc(p.name || '')}</span></span></button>
         <button type="button" class="text-btn follow-link" data-follow="${p.id}">Подписаться</button>
       </div>`).join('')}
     <p class="suggest-foot">© 2026 связь</p>`;
+  };
+  const before = cache.people;
+  if (before) draw(before);
+  if (before && fresh('people', 5 * MIN)) return;
+  const rows = await getPeople();
+  if (!before || !same(rows, before)) draw(rows);
 }
+
+// своя подписка/отписка — счётчик «подписки» у себя правим сами, без запроса
+const bumpFollowing = (on) => {
+  const s = cache.stats.get(state.me.id);
+  if (s) s.following += on ? 1 : -1;
+  flistCache.delete('following:' + state.me.id);
+  persist();
+};
 
 document.addEventListener('click', async (e) => {
   const u = e.target.closest('[data-user]');
@@ -527,6 +737,7 @@ document.addEventListener('click', async (e) => {
     f.disabled = false;
     if (error) { toast(errText(error, 'Не получилось')); return; }
     on ? state.following.add(id) : state.following.delete(id);
+    bumpFollowing(on);
     f.textContent = on ? 'Вы подписаны' : 'Подписаться';
     f.classList.toggle('is-muted', on);
   }
@@ -548,7 +759,7 @@ function openCompose() {
     <form class="compose" id="compose-form">
       ${sheetBar('Новая публикация', okBtn('compose-send', 'Опубликовать', 'send', 'disabled'))}
       <div class="compose-row">
-        <div class="compose-who">${avatar(state.me, 32)}<b>${esc(state.me.username)}</b></div>
+        <div class="compose-who">${avatar(state.me, 32)}<b>${esc(state.me.username)}${vbadge(state.me)}</b></div>
         <textarea id="compose-text" maxlength="2000" placeholder="Что нового?" rows="6"></textarea>
         <div class="compose-count" id="compose-count">0/2000</div>
       </div>
@@ -565,17 +776,30 @@ function openCompose() {
     const body = ta.value.trim();
     if (!body || send.disabled) return;
     send.disabled = true;
-    const { error } = await sb.from('posts').insert({ author_id: state.me.id, body });
+    const { data: row, error } = await sb.from('posts').insert({ author_id: state.me.id, body }).select('id,body,created_at').single();
     if (error) { send.disabled = false; toast(errText(error, 'Не получилось опубликовать')); return; }
     closeSheet();
     toast('Публикация опубликована');
+    // своя публикация известна целиком — кладём её в ленту и профиль сами, ничего не скачивая заново
+    const post = { ...row, author_id: state.me.id, username: state.me.username, name: state.me.name, likes: 0, comments: 0, liked: false, verified: !!state.me.verified };
+    if (cache.feed.new) cache.feed.new = [post, ...cache.feed.new];
+    const g = cache.grid.get(state.me.id);
+    if (g) cache.grid.set(state.me.id, [post, ...g]);
+    const st = cache.stats.get(state.me.id);
+    if (st) st.posts += 1;
+    persist();
     state.feedMode = 'new';
-    if (state.tab === 'profile') renderMyProfile(); else selectTab('feed');
-    loadFeed();
+    if (state.tab === 'profile') renderMyProfile();
+    else {
+      if (state.tab !== 'feed') { $('.page[data-page="feed"]').dataset.loaded = '1'; selectTab('feed'); }
+      loadFeed();
+    }
   });
 }
 
-// ---------- комментарии ----------
+// ---------- комментарии: виденные — сразу из памяти, из сети — не чаще раза в минуту.
+// Ответы — одним уровнем под комментарием (как в Instagram). Удалить может автор комментария,
+// автор публикации и админ.
 async function openPost(p) {
   openSheet(`
     ${sheetBar('Комментарии')}
@@ -583,46 +807,127 @@ async function openPost(p) {
       <div class="comment is-caption">${avatar(p, 32)}<div><b></b> <span class="c-text"></span><div class="muted">${timeAgo(p.created_at)}</div></div></div>
       <div id="comment-rows">${skeleton(1)}</div>
     </div>
+    <div class="reply-bar" id="c-reply" hidden><span class="reply-main"><b></b></span><button type="button" class="reply-x" aria-label="Отменить ответ">${icon('close')}</button></div>
     <form class="composer" id="comment-form">
       ${avatar(state.me, 32)}
       <input id="comment-input" maxlength="1000" placeholder="Комментарий" autocomplete="off">
       <button type="submit" class="text-btn" id="comment-send" disabled>Опубликовать</button>
     </form>`);
   $('#comments .is-caption b').textContent = p.username;
+  $('#comments .is-caption b').insertAdjacentHTML('beforeend', vbadge(p));
   $('#comments .is-caption .c-text').innerHTML = emojify(p.body);
 
   const rowsBox = $('#comment-rows');
-  const load = async () => {
-    const { data } = await sb.from('comments').select('*').eq('post_id', p.id).order('created_at');
-    const need = [...new Set((data || []).map((c) => c.author_id))].filter((id) => !state.profiles.has(id));
-    if (need.length) { const { data: pr } = await sb.from('profiles').select('*').in('id', need); cacheProfiles(pr); }
-    if (!data?.length) { rowsBox.innerHTML = '<div class="comments-none muted">Комментариев пока нет. Начните переписку.</div>'; return; }
-    rowsBox.innerHTML = '';
-    data.forEach((c) => {
-      const a = state.profiles.get(c.author_id) || {};
-      const row = h(`<div class="comment">${avatar(a, 32)}<div><b data-user="${c.author_id}"></b> <span class="c-text"></span><div class="muted">${timeAgo(c.created_at)}</div></div></div>`);
-      row.querySelector('b').textContent = a.username || '';
-      row.querySelector('.c-text').innerHTML = emojify(c.body);
-      rowsBox.appendChild(row);
-    });
-    $('#comments').scrollTop = $('#comments').scrollHeight;
-  };
-  load();
   const input = $('#comment-input');
   const btn = $('#comment-send');
+  const bar = $('#c-reply');
+  let replyTo = null;
+  const list = () => cache.comments.get(p.id) || [];
+  const canDel = (c) => c.author_id === state.me.id || state.isAdmin || (state.social && p.author_id === state.me.id);
+  const row = (c) => {
+    const a = state.profiles.get(c.author_id) || {};
+    const el = h(`
+      <div class="comment ${c.parent_id ? 'is-reply' : ''}" data-cid="${c.id}">${avatar(a, c.parent_id ? 26 : 32)}
+        <div class="c-main"><b data-user="${c.author_id}"></b> <span class="c-text"></span>
+          <div class="muted c-meta"><span>${timeAgo(c.created_at)}</span>${state.social ? '<button type="button" class="c-act" data-c="reply">Ответить</button>' : ''}${canDel(c) ? '<button type="button" class="c-act" data-c="del">Удалить</button>' : ''}</div>
+        </div>
+      </div>`);
+    el.querySelector('b').textContent = a.username || '';
+    el.querySelector('b').insertAdjacentHTML('beforeend', vbadge(a));
+    el.querySelector('.c-text').innerHTML = emojify(c.body);
+    el._c = c;
+    return el;
+  };
+  const render = (data, focusId) => {
+    if (!rowsBox.isConnected) return;
+    if (!data.length) { rowsBox.innerHTML = '<div class="comments-none muted">Комментариев пока нет. Начните переписку.</div>'; return; }
+    rowsBox.innerHTML = '';
+    const ids = new Set(data.map((c) => c.id));
+    data.filter((c) => !c.parent_id || !ids.has(c.parent_id)).forEach((c) => {
+      rowsBox.appendChild(row(c));
+      data.filter((r) => r.parent_id === c.id).forEach((r) => rowsBox.appendChild(row(r)));
+    });
+    const el = focusId && rowsBox.querySelector(`[data-cid="${focusId}"]`);
+    if (el) el.scrollIntoView({ block: 'nearest' }); else $('#comments').scrollTop = $('#comments').scrollHeight;
+  };
+  const cancelReply = () => {
+    if (replyTo && input.value.startsWith(replyTo.tag)) input.value = input.value.slice(replyTo.tag.length);
+    replyTo = null;
+    bar.hidden = true;
+    btn.disabled = !input.value.trim();
+  };
+  bar.querySelector('.reply-x').addEventListener('click', cancelReply);
+
+  const delComment = async (c) => {
+    const { error, count } = await sb.from('comments').delete({ count: 'exact' }).eq('id', c.id);
+    if (error || !count) { toast('Не получилось удалить'); return; }
+    const all = list();
+    const gone = all.filter((x) => x.id === c.id || x.parent_id === c.id).length || 1;
+    const left = all.filter((x) => x.id !== c.id && x.parent_id !== c.id);
+    cache.comments.set(p.id, left);
+    p.comments = Math.max(0, (p.comments || 0) - gone);
+    $$(`.post[data-id="${p.id}"]`).forEach((x) => { x._post.comments = p.comments; renderCounts(x); });
+    render(left);
+    persist();
+  };
+  rowsBox.addEventListener('click', (e) => {
+    const a = e.target.closest('.c-act');
+    if (!a) return;
+    const c = a.closest('.comment')._c;
+    if (a.dataset.c === 'reply') {
+      if (replyTo) cancelReply();
+      const who = state.profiles.get(c.author_id)?.username || '';
+      replyTo = { id: c.parent_id || c.id, tag: who ? '@' + who + ' ' : '' };
+      bar.querySelector('b').textContent = 'Ответ @' + who;
+      bar.hidden = false;
+      input.value = replyTo.tag + input.value;
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+      btn.disabled = !input.value.trim();
+      return;
+    }
+    const replies = list().filter((x) => x.parent_id === c.id).length;
+    confirmBox({
+      title: 'Удалить комментарий?', text: replies ? 'Ответы на него тоже удалятся.' : '', ok: 'Удалить', danger: true,
+      onOk: () => delComment(c),
+    });
+  });
+
   input.addEventListener('input', () => { btn.disabled = !input.value.trim(); });
   $('#comment-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const body = input.value.trim();
     if (!body) return;
     btn.disabled = true;
-    const { error } = await sb.from('comments').insert({ post_id: p.id, author_id: state.me.id, body });
+    const ins = { post_id: p.id, author_id: state.me.id, body };
+    if (replyTo) ins.parent_id = replyTo.id;
+    const { data: c, error } = await sb.from('comments').insert(ins).select(CCOLS).single();
     if (error) { btn.disabled = false; toast(errText(error, 'Не отправилось')); return; }
     input.value = '';
+    replyTo = null;
+    bar.hidden = true;
     p.comments = (p.comments || 0) + 1;
-    $$(`.post[data-id="${p.id}"]`).forEach((c) => { c._post.comments = p.comments; renderCounts(c); });
-    load();
+    $$(`.post[data-id="${p.id}"]`).forEach((x) => { x._post.comments = p.comments; renderCounts(x); });
+    // свой комментарий добавляем сами — без повторной загрузки всех комментариев
+    const next = [...list(), c];
+    cache.comments.set(p.id, next);
+    render(next, c.id);
+    persist();
   });
+
+  const key = 'comments-' + p.id;
+  const cached = cache.comments.get(p.id);
+  if (cached) render(cached);
+  if (cached && fresh(key, MIN)) return;
+  const { data, error } = await sb.from('comments').select(CCOLS).eq('post_id', p.id).order('created_at').limit(300);
+  if (error) { if (!cached) rowsBox.innerHTML = '<div class="comments-none muted">Не удалось загрузить комментарии</div>'; return; }
+  await needProfiles((data || []).map((c) => c.author_id));
+  stamp(key);
+  if (cached && same(cached, data)) { persist(); return; }
+  cache.comments.set(p.id, data || []);
+  render(data || []);
+  if (!cached) appear(rowsBox);
+  persist();
 }
 
 // =====================================================================
@@ -695,84 +1000,270 @@ function profileHeader(p, s, actions) {
     <header class="profile-head">
       <div class="profile-ava">${avatar(p, 150)}</div>
       <div class="profile-info">
-        <div class="profile-row1"><h2>${esc(p.name || p.username)}</h2><div class="profile-actions">${actions}</div></div>
+        <div class="profile-row1"><h2>${esc(p.name || p.username)}${vbadge(p)}</h2><div class="profile-actions">${actions}</div></div>
         <ul class="stats">
-          <li><b>${compact(s.posts)}</b> ${plural(s.posts, 'публикация', 'публикации', 'публикаций')}</li>
-          <li><b class="st-followers">${compact(s.followers)}</b> <span class="st-followers-l">${plural(s.followers, 'подписчик', 'подписчика', 'подписчиков')}</span></li>
-          <li><b>${compact(s.following)}</b> ${plural(s.following, 'подписка', 'подписки', 'подписок')}</li>
+          <li><b class="st-posts">${compact(s.posts)}</b> <span class="st-posts-l">${plural(s.posts, 'публикация', 'публикации', 'публикаций')}</span></li>
+          <li class="st-link" data-flist="followers" data-uid="${p.id}"><b class="st-followers">${compact(s.followers)}</b> <span class="st-followers-l">${plural(s.followers, 'подписчик', 'подписчика', 'подписчиков')}</span></li>
+          <li class="st-link" data-flist="following" data-uid="${p.id}"><b class="st-following">${compact(s.following)}</b> <span class="st-following-l">${plural(s.following, 'подписка', 'подписки', 'подписок')}</span></li>
         </ul>
         <div class="profile-name">@${esc(p.username)}</div>
         ${p.bio ? `<p class="profile-bio">${emojify(p.bio)}</p>` : ''}
       </div>
     </header>
-    <div class="profile-tabs"><span class="is-active">Публикации</span></div>`;
+    <div class="profile-tabs"><button type="button" class="ptab is-active" data-ptab="posts">Публикации</button>${state.social ? '<button type="button" class="ptab" data-ptab="reposts">Репосты</button>' : ''}</div>`;
 }
 
-// публикации человека — теми же карточками, что и в ленте
-async function fillGrid(box, authorId) {
-  box.innerHTML = skeleton(1);
-  const { data } = await sb.from('post_feed').select('*').eq('author_id', authorId).order('created_at', { ascending: false }).limit(60);
-  if (!data?.length) {
-    box.innerHTML = authorId === state.me.id
+// счётчики в шапке профиля — обновляем на месте, без перерисовки
+function setStats(root, s) {
+  const put = (k, n, f) => {
+    const el = root.querySelector(`.st-${k}`);
+    if (!el) return;
+    el.textContent = compact(n);
+    root.querySelector(`.st-${k}-l`).textContent = f(n);
+  };
+  put('posts', s.posts, (n) => plural(n, 'публикация', 'публикации', 'публикаций'));
+  put('followers', s.followers, (n) => plural(n, 'подписчик', 'подписчика', 'подписчиков'));
+  put('following', s.following, (n) => plural(n, 'подписка', 'подписки', 'подписок'));
+}
+
+// публикации (или репосты) человека — теми же карточками, что и в ленте;
+// виденные — сразу из памяти, из сети — раз в минуту
+async function fillGrid(box, authorId, force = false, kind = 'posts') {
+  const ck = kind === 'reposts' ? 'r:' + authorId : authorId;
+  const key = 'grid-' + ck;
+  box.dataset.kind = kind;
+  const cached = cache.grid.get(ck);
+  if (cached) renderGrid(box, authorId, cached, kind); else box.innerHTML = skeleton(1);
+  if (cached && !force && fresh(key, MIN)) return;
+  const { data, error } = await (kind === 'reposts'
+    ? sb.rpc('user_reposts', { p_user: authorId, p_limit: 30 }).select(FCOLS)
+    : sb.from('post_feed').select(FCOLS).eq('author_id', authorId).order('created_at', { ascending: false }).limit(30));
+  if (box.dataset.kind !== kind) return; // пока грузили, переключили вкладку
+  if (error) { if (!cached) box.innerHTML = empty('Не удалось загрузить', 'Проверьте соединение'); return; }
+  stamp(key);
+  const rows = data || [];
+  if (cached && same(cached, rows)) { persist(); return; }
+  cache.grid.set(ck, rows);
+  if (box.isConnected) { renderGrid(box, authorId, rows, kind); if (!cached) appear(box); }
+  persist();
+}
+function renderGrid(box, authorId, rows, kind = 'posts') {
+  const me = authorId === state.me.id;
+  if (!rows.length) {
+    if (kind === 'reposts') {
+      box.innerHTML = empty(me ? 'Здесь будут Ваши репосты' : 'Репостов пока нет', me ? 'Сделайте репост через «⋯» у публикации' : '');
+      return;
+    }
+    box.innerHTML = me
       ? `<div class="empty-cta"><b>Поделитесь первой публикацией</b><span class="muted">Она появится в Вашем профиле</span><button type="button" class="btn is-accent rp" id="first-post">Создать публикацию</button></div>`
       : empty('Публикаций пока нет', '');
-    $('#first-post')?.addEventListener('click', openCompose);
+    box.querySelector('#first-post')?.addEventListener('click', openCompose);
     return;
   }
   box.innerHTML = '';
-  data.forEach((p) => box.appendChild(postCard(p)));
+  rows.forEach((p) => box.appendChild(postCard(p)));
+}
+
+// вкладки профиля и счётчики «подписчики / подписки»
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('.ptab[data-ptab]');
+  if (t) {
+    if (t.classList.contains('is-active')) return;
+    const tabs = t.parentElement;
+    tabs.querySelectorAll('.ptab').forEach((x) => x.classList.toggle('is-active', x === t));
+    const grid = tabs.nextElementSibling;
+    if (grid?.dataset.author) fillGrid(grid, grid.dataset.author, false, t.dataset.ptab);
+    return;
+  }
+  const s = e.target.closest('[data-flist]');
+  if (s) openFollowList(s.dataset.uid, s.dataset.flist);
+});
+
+// кто подписан и на кого подписан — видно всем; из сети не чаще раза в минуту
+const flistCache = new Map();
+async function openFollowList(uid, kind) {
+  const followers = kind === 'followers';
+  openSheet(`${sheetBar(followers ? 'Подписчики' : 'Подписки')}<div class="sheet-scroll flist" id="flist">${skeleton(2)}</div>`);
+  const box = $('#flist');
+  const key = kind + ':' + uid;
+  const draw = (ids) => {
+    if (!box.isConnected) return;
+    const people = ids.map((id) => state.profiles.get(id)).filter(Boolean);
+    if (!people.length) { box.innerHTML = empty(followers ? 'Подписчиков пока нет' : 'Подписок пока нет', ''); return; }
+    box.innerHTML = people.map((p) => {
+      const on = state.following.has(p.id);
+      return `
+      <div class="person">
+        <button type="button" class="person-link" data-user="${p.id}">${avatar(p, 44)}<span class="person-main"><b>${esc(p.username)}${vbadge(p)}</b><span class="muted">${esc(p.name || '')}</span></span></button>
+        ${p.id === state.me.id ? '' : `<button type="button" class="text-btn follow-link ${on ? 'is-muted' : ''}" data-follow="${p.id}">${on ? 'Вы подписаны' : 'Подписаться'}</button>`}
+      </div>`;
+    }).join('');
+  };
+  const hit = flistCache.get(key);
+  if (hit) draw(hit.ids);
+  if (hit && Date.now() - hit.t < MIN) return;
+  const col = followers ? 'follower_id' : 'following_id';
+  const { data, error } = await sb.from('follows').select(col).eq(followers ? 'following_id' : 'follower_id', uid)
+    .order('created_at', { ascending: false }).limit(300);
+  if (error) { if (!hit && box.isConnected) box.innerHTML = empty('Не удалось загрузить', 'Проверьте соединение'); return; }
+  const ids = (data || []).map((x) => x[col]);
+  await needProfiles(ids);
+  flistCache.set(key, { t: Date.now(), ids });
+  draw(ids);
+  if (!hit) appear(box);
+}
+
+async function refreshStats(id) {
+  const s = await profileStats(id);
+  cache.stats.set(id, s);
+  stamp('stats-' + id);
+  persist();
+  return s;
 }
 
 async function renderMyProfile() {
   const root = $('#profile-root');
-  const stats = await profileStats(state.me.id);
+  const id = state.me.id;
+  let stats = cache.stats.get(id);
+  const first = !stats;
+  if (first) {
+    if (!root.children.length) root.innerHTML = skeleton(1);
+    stats = await refreshStats(id);
+  }
   root.innerHTML = profileHeader(state.me, stats, `
       <button type="button" class="btn rp" id="edit-profile">Редактировать профиль</button>
       <button type="button" class="btn btn-icon rp" id="open-settings" aria-label="Настройки">${icon('gear')}</button>`) +
-    '<div class="feed-list profile-posts" id="my-grid"></div>';
+    `<div class="feed-list profile-posts" id="my-grid" data-author="${id}"></div>`;
   $('#edit-profile').onclick = openEditProfile;
   $('#open-settings').onclick = openSettings;
-  await fillGrid($('#my-grid'), state.me.id);
+  if (first) appear(root);
+  const grid = fillGrid($('#my-grid'), id);
+  if (!first && !fresh('stats-' + id, MIN)) refreshStats(id).then((s) => setStats(root, s));
+  await grid;
+}
+
+function userMenu(p, anchor) {
+  const blocked = state.blocked.has(p.id);
+  popMenu(anchor, [
+    { label: 'Поделиться профилем', icon: 'share', onClick: () => {
+      const text = `${p.name || p.username} (@${p.username}) в связи`;
+      if (navigator.share) navigator.share({ text }).catch(() => {});
+      else { navigator.clipboard?.writeText('@' + p.username); toast('Юзернейм скопирован'); }
+    } },
+    blocked
+      ? { label: 'Разблокировать', icon: 'block', onClick: () => setBlocked(p, false) }
+      : { label: 'Заблокировать', icon: 'block', danger: true, onClick: () => confirmBox({
+        title: `Заблокировать @${p.username}?`, text: 'Этот человек не сможет писать Вам сообщения. Подписки останутся как есть.',
+        ok: 'Заблокировать', danger: true, onOk: () => setBlocked(p, true),
+      }) },
+  ]);
+}
+async function setBlocked(p, on) {
+  const { error } = on
+    ? await sb.from('blocks').insert({ blocker_id: state.me.id, blocked_id: p.id })
+    : await sb.from('blocks').delete().eq('blocker_id', state.me.id).eq('blocked_id', p.id);
+  if (error && error.code !== '23505') { toast(errText(error, 'Не получилось')); return false; }
+  on ? state.blocked.add(p.id) : state.blocked.delete(p.id);
+  toast(on ? `@${p.username} заблокирован(а)` : `@${p.username} разблокирован(а)`);
+  return true;
+}
+async function openBlocked() {
+  openSheet(`${sheetBar('Заблокированные')}<div class="sheet-scroll flist" id="blist">${skeleton(1)}</div>`);
+  const box = $('#blist');
+  const { data, error } = await sb.from('blocks').select('blocked_id').order('created_at', { ascending: false });
+  if (!box.isConnected) return;
+  if (error) { box.innerHTML = empty('Не удалось загрузить', 'Проверьте соединение'); return; }
+  const ids = (data || []).map((x) => x.blocked_id);
+  state.blocked = new Set(ids);
+  await needProfiles(ids);
+  const draw = () => {
+    const people = [...state.blocked].map((id) => state.profiles.get(id)).filter(Boolean);
+    box.innerHTML = people.length
+      ? people.map((p) => `
+        <div class="person">
+          <button type="button" class="person-link" data-user="${p.id}">${avatar(p, 44)}<span class="person-main"><b>${esc(p.username)}${vbadge(p)}</b><span class="muted">${esc(p.name || '')}</span></span></button>
+          <button type="button" class="text-btn" data-unblock="${p.id}">Разблокировать</button>
+        </div>`).join('')
+      : empty('Никого нет', 'Заблокировать человека можно в его профиле через «⋯»');
+  };
+  draw();
+  box.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-unblock]');
+    if (!b) return;
+    b.disabled = true;
+    if (await setBlocked(state.profiles.get(b.dataset.unblock), false)) draw(); else b.disabled = false;
+  });
 }
 
 function openUser(id) { return loading(openUserView(id)); }
+let userToken = 0;
 async function openUserView(id) {
   closeAllSheets();
   if (id === state.me.id) { selectTab('profile'); return; }
   const view = $('#user-view');
   const body = $('#user-body');
-  body.innerHTML = skeleton(1);
-  $('#user-title').textContent = '';
+  const token = ++userToken;
   view.classList.add('is-open');
   view.inert = false;
-  const [{ data: p }, stats] = await Promise.all([sb.from('profiles').select('*').eq('id', id).single(), profileStats(id)]);
-  if (!p) { body.innerHTML = empty('Профиль не найден', ''); return; }
-  cacheProfiles([p]);
-  $('#user-title').textContent = p.username;
   const fol = () => state.following.has(id);
   const followBtn = () => `<button type="button" class="btn rp ${fol() ? '' : 'is-accent'}" id="follow-btn">${fol() ? 'Вы подписаны' : 'Подписаться'}</button>`;
-  body.innerHTML = profileHeader(p, stats, followBtn() + '<button type="button" class="btn rp" id="write-btn"><span class="only-desk">Отправить сообщение</span><span class="only-mobile">Написать</span></button>') +
-    '<div class="feed-list profile-posts" id="user-grid"></div>';
-  const bindFollow = () => {
-    $('#follow-btn').onclick = async () => {
-      const btn = $('#follow-btn');
-      btn.disabled = true;
-      const on = !fol();
-      const { error } = on
-        ? await sb.from('follows').insert({ follower_id: state.me.id, following_id: id })
-        : await sb.from('follows').delete().eq('follower_id', state.me.id).eq('following_id', id);
-      if (error) { btn.disabled = false; toast(errText(error, 'Не получилось')); return; }
-      on ? state.following.add(id) : state.following.delete(id);
-      stats.followers += on ? 1 : -1;
-      $('.st-followers', body).textContent = compact(stats.followers);
-      $('.st-followers-l', body).textContent = plural(stats.followers, 'подписчик', 'подписчика', 'подписчиков');
-      btn.outerHTML = followBtn();
-      bindFollow();
+  const draw = (p) => {
+    $('#user-title').innerHTML = esc(p.username) + vbadge(p);
+    body.innerHTML = profileHeader(p, cache.stats.get(id), followBtn() + '<button type="button" class="btn rp" id="write-btn"><span class="only-desk">Отправить сообщение</span><span class="only-mobile">Написать</span></button>' +
+      (state.social ? `<button type="button" class="btn btn-icon rp" id="user-more" aria-label="Ещё">${icon('more')}</button>` : '')) +
+      `<div class="feed-list profile-posts" id="user-grid" data-author="${id}"></div>`;
+    const bindFollow = () => {
+      $('#follow-btn').onclick = async () => {
+        const btn = $('#follow-btn');
+        btn.disabled = true;
+        const on = !fol();
+        const { error } = on
+          ? await sb.from('follows').insert({ follower_id: state.me.id, following_id: id })
+          : await sb.from('follows').delete().eq('follower_id', state.me.id).eq('following_id', id);
+        if (error) { btn.disabled = false; toast(errText(error, 'Не получилось')); return; }
+        on ? state.following.add(id) : state.following.delete(id);
+        bumpFollowing(on);
+        const s = cache.stats.get(id);
+        s.followers += on ? 1 : -1;
+        setStats(body, s);
+        persist();
+        btn.outerHTML = followBtn();
+        bindFollow();
+      };
     };
+    bindFollow();
+    $('#write-btn').onclick = () => startChatWith(p);
+    $('#user-more')?.addEventListener('click', (e) => userMenu(p, e.currentTarget));
+    return fillGrid($('#user-grid'), id);
   };
-  bindFollow();
-  $('#write-btn').onclick = () => startChatWith(p);
-  await fillGrid($('#user-grid'), id);
+  const fetchBoth = async () => {
+    const [{ data: p }, s] = await Promise.all([sb.from('profiles').select(PCOLS).eq('id', id).maybeSingle(), refreshStats(id)]);
+    stamp('user-' + id);
+    return [p, s];
+  };
+
+  // уже открывали — показываем сразу; из сети — не чаще раза в минуту
+  const known = state.profiles.get(id);
+  if (known && cache.stats.has(id)) {
+    const grid = draw(known);
+    if (fresh('user-' + id, MIN)) { await grid; return; }
+    const [p, s] = await fetchBoth();
+    if (token !== userToken) return;
+    if (p && !same(p, known)) { cacheProfiles([p]); persist(); await draw(p); return; }
+    setStats(body, s);
+    await grid;
+    return;
+  }
+  body.innerHTML = skeleton(1);
+  $('#user-title').textContent = known?.username || '';
+  const [p] = await fetchBoth();
+  if (token !== userToken) return;
+  if (!p) { body.innerHTML = empty('Профиль не найден', ''); return; }
+  cacheProfiles([p]);
+  persist();
+  const grid = draw(p);
+  appear(body);
+  await grid;
 }
 function closeUser() {
   const view = $('#user-view');
@@ -808,7 +1299,7 @@ function openEditProfile() {
     const bio = $('#edit-bio').value.trim();
     if (!name) return shakeBox($('#edit-name-box'), sub, 'Введите имя');
     if (!USERNAME_RE.test(username)) return shakeBox($('#edit-username-box'), sub, 'Юзернейм: 3–24 символа, латиница, цифры и _');
-    const { data, error } = await sb.from('profiles').update({ name, username, bio }).eq('id', state.me.id).select().single();
+    const { data, error } = await sb.from('profiles').update({ name, username, bio }).eq('id', state.me.id).select(PCOLS).single();
     if (error) return shakeBox($('#edit-username-box'), sub, error.code === '23505' ? 'Этот юзернейм уже занят' : 'Не получилось сохранить');
     state.me = data; cacheProfiles([data]);
     renderSideMe();
@@ -816,7 +1307,7 @@ function openEditProfile() {
     closeSheet();
     // если под редактированием лежат настройки — в их шапке сразу новое имя
     const head = $('.kset-head');
-    if (head) head.innerHTML = `${avatar(state.me, 96)}<b>${emojify(state.me.name)}</b><span>${esc(state.email)} • @${esc(state.me.username)}</span>`;
+    if (head) head.innerHTML = `${avatar(state.me, 96)}<b>${emojify(state.me.name)}${vbadge(state.me)}</b><span>${esc(state.email)} • @${esc(state.me.username)}</span>`;
     toast('Профиль сохранён');
     if (state.tab === 'profile') renderMyProfile();
   });
@@ -827,7 +1318,7 @@ function openEditProfile() {
 // =====================================================================
 const personRow = (p) => `
   <button type="button" class="person person-link" data-user="${p.id}">
-    ${avatar(p, 44)}<span class="person-main"><b>${esc(p.username)}</b><span class="muted">${esc(p.name || '')}</span></span>
+    ${avatar(p, 44)}<span class="person-main"><b>${esc(p.username)}${vbadge(p)}</b><span class="muted">${esc(p.name || '')}</span></span>
   </button>`;
 
 const searchInput = $('#people-search');
@@ -838,13 +1329,21 @@ function setSearching(on) {
   $('#search-clear').hidden = !searchInput.value;
 }
 async function showSuggestedPeople() {
-  const { data } = await sb.from('profiles').select('*').neq('id', state.me.id).not('username', 'is', null).order('created_at', { ascending: false }).limit(30);
-  if (searchInput.value.trim()) return;
-  cacheProfiles(data);
-  searchBox.innerHTML = data?.length
-    ? '<div class="list-title">Люди в связи</div>' + data.map(personRow).join('')
-    : empty('Здесь пока только Вы', 'Позовите друзей в связь');
+  const draw = (rows) => {
+    if (searchInput.value.trim()) return;
+    const people = others(rows);
+    searchBox.innerHTML = people.length
+      ? '<div class="list-title">Люди в связи</div>' + people.map(personRow).join('')
+      : empty('Здесь пока только Вы', 'Позовите друзей в связь');
+  };
+  const before = cache.people;
+  if (before) draw(before);
+  if (before && fresh('people', 5 * MIN)) return;
+  const rows = await getPeople();
+  if (!before || !same(rows, before)) draw(rows);
 }
+// одинаковые запросы в поиске за 2 минуты — из памяти
+const searchCache = new Map();
 let searchTimer = null;
 const cleanQ = (v) => v.trim().replace(/^@/, '').replace(/[%_,()*]/g, '');
 // фокус в пустом поле — показываем людей; ушли из пустого поля — снова лента
@@ -858,12 +1357,20 @@ searchInput.addEventListener('input', () => {
   setSearching(true);
   const q = cleanQ(searchInput.value);
   if (!q) { showSuggestedPeople(); return; }
+  const show = (rows) => {
+    const people = others(rows);
+    searchBox.innerHTML = people.length ? people.map(personRow).join('') : empty('Ничего не найдено', 'Проверьте юзернейм');
+  };
+  const hit = searchCache.get(q);
+  if (hit && Date.now() - hit.t < 2 * MIN) { show(hit.rows); return; }
   searchTimer = setTimeout(async () => {
-    const { data } = await sb.from('profiles').select('*').or(`username.ilike.%${q}%,name.ilike.%${q}%`).neq('id', state.me.id).not('username', 'is', null).limit(30);
+    const { data, error } = await sb.from('profiles').select(PCOLS).or(`username.ilike.%${q}%,name.ilike.%${q}%`).not('username', 'is', null).limit(30);
     if (cleanQ(searchInput.value) !== q) return;
+    if (error) { searchBox.innerHTML = empty('Не удалось найти', 'Проверьте соединение'); return; }
     cacheProfiles(data);
-    searchBox.innerHTML = data?.length ? data.map(personRow).join('') : empty('Ничего не найдено', 'Проверьте юзернейм');
-  }, 250);
+    searchCache.set(q, { t: Date.now(), rows: data || [] });
+    show(data || []);
+  }, 350);
 });
 
 // =====================================================================
@@ -882,6 +1389,20 @@ const SHEETS_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="tru
 const LOAD_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><rect x="5" y="8" width="20" height="3" rx="1.5"/><rect x="5" y="14" width="20" height="10" rx="3" opacity=".55"/></svg>';
 const LOCK_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M15 4.5a6 6 0 0 0-6 6V13h-.6A2.4 2.4 0 0 0 6 15.4v8.2A2.4 2.4 0 0 0 8.4 26h13.2a2.4 2.4 0 0 0 2.4-2.4v-8.2a2.4 2.4 0 0 0-2.4-2.4H21v-2.5a6 6 0 0 0-6-6Zm-3.6 6a3.6 3.6 0 0 1 7.2 0V13h-7.2v-2.5Z"/></svg>';
 const RELEASES = [
+  { version: '1.2.0 beta', items: [
+    { ic: icon('repost'), color: '#34C759', title: 'Репосты',
+      text: 'Делитесь чужими публикациями через «⋯» — они появятся во вкладке «Репосты» в Вашем профиле. Под публикацией виден счётчик репостов.' },
+    { ic: icon('reply'), color: '#0088FF', title: 'Ответы, пересылка и удаление',
+      text: 'Отвечайте на сообщения и комментарии, пересылайте сообщения в другие чаты, удаляйте свои сообщения у обоих, а чужие — у себя. На телефоне меню сообщения открывается долгим нажатием, а ответить можно свайпом влево.' },
+    { ic: icon('editFill'), color: '#FF9500', title: 'Подписчики и подписки',
+      text: 'Нажмите на счётчик подписчиков или подписок в профиле, чтобы увидеть список людей.' },
+    { ic: icon('blockFill'), color: '#FF383C', title: 'Блокировка',
+      text: 'Заблокируйте человека через «⋯» в его профиле — он не сможет Вам писать. Список заблокированных — в настройках.' },
+    { ic: icon('done'), color: '#0088FF', title: 'Подтверждённые аккаунты',
+      text: 'Синяя галочка рядом с именем означает, что аккаунт подтверждён.' },
+    { ic: LOAD_IC, color: '#5856D6', title: 'Быстрее',
+      text: 'То, что Вы уже открывали, показывается сразу — даже после перезагрузки страницы. Окна открываются плавно, как в Telegram.' },
+  ] },
   { version: '1.1.2 beta', items: [
     { ic: LOCK_IC, color: '#5856D6', title: 'Безопасность',
       text: 'Закрыты уязвимости, найденные при проверке. Добавлена защита от спама: если отправлять публикации, комментарии или сообщения слишком часто, связь попросит немного подождать.' },
@@ -937,6 +1458,96 @@ function openWhatsNew() {
     </div>`, 'is-grouped');
 }
 
+// =====================================================================
+// админ-панель — только для админов. Права проверяет база (функции admin_* и правила RLS),
+// так что даже если открыть её в обход сайта, без прав она ничего не покажет и не изменит.
+// =====================================================================
+const admErr = (error, fallback) => (error?.code === 'PT403' ? 'Нет доступа' : fallback);
+const admUserRow = (p) => `
+  <div class="kset-row is-static adm-user" data-adm="${p.id}">
+    ${avatar(p, 36)}
+    <span class="person-main"><b>${emojify(p.name || p.username)}${vbadge(p)}</b><span class="muted">@${esc(p.username)}</span></span>
+    <button type="button" class="text-btn adm-toggle ${p.verified ? 'is-muted' : ''}">${p.verified ? 'Снять галочку' : 'Выдать галочку'}</button>
+  </div>`;
+
+function openAdmin() {
+  openSheet(`
+    ${sheetBar('Админ-панель')}
+    <div class="sheet-scroll kset adm">
+      <div class="kset-title">Статистика</div>
+      <div class="kset-group" id="adm-stats"><div class="skeleton"><span></span><span></span><span></span></div></div>
+      <div class="kset-title">Галочки</div>
+      <div class="kset-group">
+        <label class="search feed-search adm-search">
+          <span class="search-ic">${icon('search')}</span>
+          <input id="adm-q" type="search" placeholder="Найти человека" autocomplete="off" spellcheck="false" autocapitalize="none">
+        </label>
+        <div id="adm-users"></div>
+      </div>
+      <p class="kset-foot">Галочку видят все — рядом с именем. Чужую публикацию можно удалить через «⋯» у публикации.</p>
+    </div>`, 'is-grouped');
+  loadAdminStats();
+  loadAdminUsers('');
+  const q = $('#adm-q');
+  let t = null;
+  q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => loadAdminUsers(q.value), 250); });
+  $('#adm-users').addEventListener('click', async (e) => {
+    const btn = e.target.closest('.adm-toggle');
+    if (!btn) return;
+    const row = btn.closest('[data-adm]');
+    const id = row.dataset.adm;
+    const p = state.profiles.get(id) || {};
+    const on = !p.verified;
+    btn.disabled = true;
+    const { error } = await sb.rpc('admin_set_verified', { p_user: id, p_on: on });
+    if (error) { btn.disabled = false; toast(admErr(error, 'Не получилось')); return; }
+    const np = { ...p, verified: on };
+    cacheProfiles([np]);
+    row.outerHTML = admUserRow(np);
+    if (id === state.me.id) {
+      state.me = { ...state.me, verified: on };
+      renderSideMe();
+      const head = $('.kset-head b');
+      if (head) head.innerHTML = emojify(state.me.name) + vbadge(state.me);
+    }
+    toast(on ? 'Галочка выдана' : 'Галочка снята');
+    loadAdminStats();
+  });
+}
+
+async function loadAdminStats() {
+  const { data: s, error } = await sb.rpc('admin_stats');
+  const box = $('#adm-stats');
+  if (!box) return;
+  if (error || !s) { box.innerHTML = `<div class="adm-note">${esc(admErr(error, 'Не удалось загрузить статистику'))}</div>`; return; }
+  const n = (x) => Number(x || 0).toLocaleString('ru-RU');
+  const row = (label, x, today) => `
+    <div class="kset-row is-static"><span class="kset-label">${label}</span>
+      <span class="kset-value">${today ? `<span class="adm-today">+${n(today)} за сутки</span>` : ''}${n(x)}</span></div>`;
+  const fresh = !box.querySelector('.kset-row');
+  box.innerHTML = row('Пользователи', s.users, s.users_today) + row('Публикации', s.posts, s.posts_today) +
+    row('Комментарии', s.comments) + row('Лайки', s.likes) + row('Чаты', s.chats) +
+    row('Сообщения', s.messages, s.messages_today) + row('С галочкой', s.verified);
+  if (fresh) appear(box);
+}
+
+let admToken = 0;
+async function loadAdminUsers(raw) {
+  const box = $('#adm-users');
+  if (!box) return;
+  const token = ++admToken;
+  const q = cleanQ(raw || '');
+  let req = sb.from('profiles').select(PCOLS).not('username', 'is', null);
+  req = q ? req.or(`username.ilike.%${q}%,name.ilike.%${q}%`).limit(30) : req.eq('verified', true).order('created_at').limit(100);
+  const { data, error } = await req;
+  if (token !== admToken || !$('#adm-users')) return;
+  if (error) { box.innerHTML = '<div class="adm-note">Не удалось загрузить. Проверьте, что в Supabase выполнен файл 004_admin.sql.</div>'; return; }
+  cacheProfiles(data);
+  box.innerHTML = data.length
+    ? data.map(admUserRow).join('')
+    : `<div class="adm-note">${q ? 'Никого не нашли' : 'Галочки пока ни у кого нет. Найдите человека через поиск.'}</div>`;
+}
+
 function openSettings() {
   const cur = (localStorage.getItem('svyaz-accent') || '#0088FF').toUpperCase();
   openSheet(`
@@ -944,13 +1555,14 @@ function openSettings() {
     <div class="sheet-scroll kset">
       <div class="kset-head">
         ${avatar(state.me, 96)}
-        <b>${emojify(state.me.name)}</b>
+        <b>${emojify(state.me.name)}${vbadge(state.me)}</b>
         <span>${esc(state.email)} • @${esc(state.me.username)}</span>
       </div>
       <div class="kset-group">
         ${setRow('set-edit', 'editFill', '#FF8D28', 'Изменить профиль')}
         ${setRow('set-share', 'shareFill', '#34C759', 'Поделиться профилем')}
       </div>
+      ${state.isAdmin ? `<div class="kset-group">${setRow('set-admin', 'shieldFill', '#5856D6', 'Админ-панель')}</div>` : ''}
       <div class="kset-title">Оформление</div>
       <div class="kset-group">
         <div class="kset-row is-static">
@@ -965,6 +1577,7 @@ function openSettings() {
       <div class="kset-title">Аккаунт</div>
       <div class="kset-group">
         <div class="kset-row is-static"><span class="sq" style="background:#0088FF">${icon('mailFill')}</span><span class="kset-label">Почта</span><span class="kset-value">${esc(state.email)}</span></div>
+        ${state.social ? setRow('set-blocked', 'blockFill', '#FF383C', 'Заблокированные') : ''}
         ${setRow('set-about', 'infoFill', '#8E8E93', 'Что нового', `<span class="kset-value">${VERSION}</span>`)}
       </div>
       <div class="kset-group">
@@ -979,6 +1592,8 @@ function openSettings() {
     else { navigator.clipboard?.writeText(`@${state.me.username}`); toast('Юзернейм скопирован'); }
   };
   $('#set-about').onclick = openWhatsNew;
+  $('#set-admin')?.addEventListener('click', openAdmin);
+  $('#set-blocked')?.addEventListener('click', openBlocked);
   $('#accents').addEventListener('click', (e) => {
     const b = e.target.closest('[data-accent]');
     if (!b) return;
@@ -990,7 +1605,7 @@ function openSettings() {
   });
   $('#set-logout').onclick = () => confirmBox({
     title: 'Выйти из аккаунта?', text: state.email, ok: 'Выйти', danger: true,
-    onOk: async () => { await sb.auth.signOut(); location.reload(); },
+    onOk: async () => { persistOff = true; clearTimeout(persistTimer); clearCache(); await sb.auth.signOut(); location.reload(); },
   });
 }
 
@@ -1015,17 +1630,45 @@ const dayLabel = (iso) => {
 };
 const tick = (read) => `<span class="tick ${read ? 'is-read' : ''}">${icon(read ? 'checks' : 'check')}</span>`;
 
-async function loadChats() {
+// Список чатов из сети — один раз (и потом не чаще раза в 10 минут). Всё остальное время
+// он обновляется сам: по событиям realtime и по своим отправленным сообщениям.
+async function loadChats(force = false) {
   const list = $('#chat-list');
-  if (!list.children.length) list.innerHTML = skeleton(2);
+  if (state.chats && !list.querySelector('.chat-row, .empty')) renderChatList();
+  if (!force && state.chats && fresh('chats', 10 * MIN)) return;
+  if (!state.chats) list.innerHTML = skeleton(2);
   const { data: chats, error } = await sb.rpc('my_chats');
-  if (error) { list.innerHTML = empty('Не удалось загрузить', 'Проверьте соединение'); return; }
-  const need = [...new Set(chats.map((c) => c.other_id))].filter((id) => !state.profiles.has(id));
-  if (need.length) { const { data: pr } = await sb.from('profiles').select('*').in('id', need); cacheProfiles(pr); }
+  if (error) { if (!state.chats) list.innerHTML = empty('Не удалось загрузить', 'Проверьте соединение'); return; }
+  stamp('chats');
+  await needProfiles(chats.map((c) => c.other_id));
+  const first = !state.chats;
+  if (!first && same(state.chats, chats)) { persist(); return; } // ничего не изменилось — список не трогаем
   state.chats = chats;
-  const unread = chats.some((c) => c.unread > 0 && c.id !== state.openChatId);
-  $$('[data-nav="chats"]').forEach((x) => x.classList.toggle('has-dot', unread));
   renderChatList();
+  updateChatsDot();
+  if (first) appear(list);
+  persist();
+}
+function updateChatsDot() {
+  const unread = (state.chats || []).some((c) => c.unread > 0 && c.id !== state.openChatId);
+  $$('[data-nav="chats"]').forEach((x) => x.classList.toggle('has-dot', unread));
+}
+// пришло или ушло сообщение — строку чата правим сами, без запроса к базе
+function touchChat(chatId, m, peer) {
+  if (!state.chats) return false;
+  let c = state.chats.find((x) => x.id === chatId);
+  if (!c) {
+    if (!peer) return false;
+    c = { id: chatId, other_id: peer.id, unread: 0, other_read_at: null };
+    state.chats.unshift(c);
+  }
+  c.last_body = m.body; c.last_sender = m.sender_id; c.last_at = m.created_at;
+  if (m.sender_id !== state.me.id && state.openChatId !== chatId) c.unread = (c.unread || 0) + 1;
+  state.chats.sort((a, b) => new Date(b.last_at || 0) - new Date(a.last_at || 0));
+  renderChatList();
+  updateChatsDot();
+  persist();
+  return true;
 }
 
 function renderChatList() {
@@ -1049,7 +1692,7 @@ function renderChatList() {
         ${avatar(p, 60)}
         <span class="chat-main">
           <span class="chat-line">
-            <b class="chat-name"></b>
+            <span class="chat-who"><b class="chat-name"></b>${vbadge(p)}</span>
             <span class="chat-time">${mine && c.last_body != null ? tick(c.other_read_at && c.other_read_at >= c.last_at) : ''}${c.last_at ? chatTime(c.last_at) : ''}</span>
           </span>
           <span class="chat-line">
@@ -1076,26 +1719,37 @@ async function startChatWith(p) {
   openChat(id, p);
 }
 
-// отметить переписку прочитанной (галочки ✓✓ у собеседника, счётчик в списке)
+// отметить переписку прочитанной (галочки ✓✓ у собеседника, счётчик в списке).
+// Запрос — только если правда появилось что-то непрочитанное, и не чаще раза в 1,5 с.
+const readSent = new Map();
+const readTimers = new Map();
 function markRead(chatId, lastAt) {
-  const now = new Date().toISOString();
-  const read_at = lastAt && lastAt > now ? lastAt : now;
-  sb.from('chat_reads').upsert({ chat_id: chatId, user_id: state.me.id, read_at }).then(() => {});
   const c = (state.chats || []).find((x) => x.id === chatId);
-  if (c) c.unread = 0;
+  if (c && c.unread) { c.unread = 0; persist(); }
+  updateChatsDot();
+  if (!lastAt || (readSent.get(chatId) || '') >= lastAt) return;
+  readSent.set(chatId, lastAt);
+  clearTimeout(readTimers.get(chatId));
+  readTimers.set(chatId, setTimeout(() => {
+    const now = new Date().toISOString();
+    sb.from('chat_reads').upsert({ chat_id: chatId, user_id: state.me.id, read_at: lastAt > now ? lastAt : now }).then(() => {});
+  }, 1500));
 }
 
 function openChat(chatId, p) { return loading(openChatView(chatId, p)); }
 async function openChatView(chatId, p) {
   state.openChatId = chatId;
-  state.otherReadAt = null;
+  state.openPeer = p;
+  cancelReply();
+  const row = (state.chats || []).find((x) => x.id === chatId);
+  state.otherReadAt = row?.other_read_at || null;
   $$('#chat-list .chat-row').forEach((r) => {
     const on = +r.dataset.chat === chatId;
     r.classList.toggle('is-active', on);
     if (on) r.querySelector('.chat-badge')?.remove();
   });
   const view = $('#chat-view');
-  $('#chat-title b').innerHTML = emojify(p.name || p.username || 'Без имени');
+  $('#chat-title b').innerHTML = emojify(p.name || p.username || 'Без имени') + vbadge(p);
   $('#chat-title .muted').textContent = p.username ? '@' + p.username : '';
   $('#chat-ava').innerHTML = avatar(p, 36);
   $('#chat-title').onclick = $('#chat-ava').onclick = () => p.id && openUser(p.id);
@@ -1104,38 +1758,112 @@ async function openChatView(chatId, p) {
   view.classList.add('is-open');
   view.inert = false;
   document.body.classList.add('chat-open');
-  const [{ data }, { data: reads }] = await Promise.all([
-    sb.from('messages').select('*').eq('chat_id', chatId).order('created_at').limit(300),
-    sb.from('chat_reads').select('read_at').eq('chat_id', chatId).neq('user_id', state.me.id).maybeSingle(),
-  ]);
-  if (state.openChatId !== chatId) return;
-  state.otherReadAt = reads?.read_at || null;
-  box.innerHTML = '';
-  if (!data?.length) box.innerHTML = `<div class="chat-hello">${avatar(p, 96)}<b></b><span class="muted">Напишите первое сообщение</span></div>`;
-  box.querySelector('.chat-hello b')?.append(p.name || p.username || '');
-  (data || []).forEach(addMessage);
-  box.scrollTop = box.scrollHeight;
-  markRead(chatId, data?.length ? data[data.length - 1].created_at : null);
-  if (state.chatChannel) sb.removeChannel(state.chatChannel);
-  state.chatChannel = sb.channel('chat-' + chatId)
-    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `chat_id=eq.${chatId}` },
-      (payload) => {
-        if (state.openChatId !== chatId) return;
-        addMessage(payload.new); scrollChat();
-        if (payload.new.sender_id !== state.me.id) markRead(chatId, payload.new.created_at);
-      })
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_reads', filter: `chat_id=eq.${chatId}` },
-      (payload) => {
-        if (state.openChatId !== chatId || !payload.new || payload.new.user_id === state.me.id) return;
-        state.otherReadAt = payload.new.read_at;
-        updateTicks();
-      })
-    .subscribe();
   setTimeout(() => $('#msg-input').focus({ preventScroll: true }), 300);
+  // переписку, которую уже открывали, показываем сразу — как Telegram
+  const cached = cache.msgs.get(chatId);
+  if (cached) { renderMessages(box, cached.list, p); box.scrollTop = box.scrollHeight; }
+  await syncChat(chatId, p);
 }
 
-// одно сообщение: текст + время с галочками внутри пузыря, как в Telegram
-function addMessage(m) {
+// из сети — только то, чего у нас ещё нет: сообщения новее того места, докуда переписка сверена с базой
+// (пришедшее по realtime сверкой не считается — так пропущенное, пока сайт был закрыт, не теряется)
+const DELTA = 300;
+async function syncChat(chatId, p) {
+  const box = $('#messages');
+  let cached = cache.msgs.get(chatId);
+  if (cached && cached.syncedTo == null) cached = null; // старая запись без отметки — загружаем заново
+  let q = sb.from('messages').select(MCOLS).eq('chat_id', chatId);
+  q = cached ? q.gt('id', cached.syncedTo).order('created_at').limit(DELTA) : q.order('created_at', { ascending: false }).limit(PAGE);
+  const { data, error } = await q;
+  if (state.openChatId !== chatId) return;
+  if (error) { if (!cached) box.innerHTML = empty('Не удалось загрузить', 'Проверьте соединение'); return; }
+  const rows = data || [];
+  const maxId = (list) => list.reduce((m, x) => Math.max(m, x.id || 0), 0);
+  let entry = cached;
+  let otherNew = false;
+  if (cached && rows.length >= DELTA) {
+    // пропущено слишком много — проще взять последние сообщения заново
+    cache.msgs.delete(chatId);
+    return syncChat(chatId, p);
+  }
+  if (cached) {
+    const known = new Set(cached.list.map((x) => x.id));
+    const add = rows.filter((m) => !known.has(m.id));
+    otherNew = add.some((m) => m.sender_id !== state.me.id);
+    if (add.length) {
+      const top = maxId(cached.list);
+      cached.list.push(...add);
+      cached.list.sort((a, b) => a.id - b.id);
+      if (add.every((m) => m.id > top)) add.sort((a, b) => a.id - b.id).forEach((m) => addMessage(m));
+      else { box.innerHTML = ''; renderMessages(box, cached.list, p); } // дыра посередине — перерисовываем по порядку
+      box.scrollTop = box.scrollHeight;
+    }
+    cached.syncedTo = Math.max(cached.syncedTo, maxId(rows));
+  } else {
+    const list = rows.reverse();
+    entry = { list, complete: list.length < PAGE, syncedTo: maxId(list) };
+    cache.msgs.set(chatId, entry);
+    box.innerHTML = '';
+    renderMessages(box, list, p);
+    box.scrollTop = box.scrollHeight;
+    appear(box);
+  }
+  updateTicks();
+  // строка в списке чатов — по самому свежему сообщению (например, отправленному с другого устройства)
+  const newest = entry.list[entry.list.length - 1];
+  const row = (state.chats || []).find((x) => x.id === chatId);
+  if (newest && row && new Date(newest.created_at) > new Date(row.last_at || 0)) {
+    row.last_body = newest.body; row.last_sender = newest.sender_id; row.last_at = newest.created_at;
+    renderChatList();
+  }
+  // «прочитано» отправляем, только если правда было непрочитанное
+  const lastOther = [...entry.list].reverse().find((m) => m.sender_id !== state.me.id);
+  const needRead = !row || row.unread > 0 || otherNew;
+  if (lastOther && !needRead && !readSent.has(chatId)) readSent.set(chatId, lastOther.created_at);
+  markRead(chatId, lastOther?.created_at || null);
+  persist();
+}
+
+// прокрутили к началу — подгружаем более старые сообщения порцией
+let loadingOlder = false;
+async function loadOlder() {
+  const chatId = state.openChatId;
+  const entry = chatId && cache.msgs.get(chatId);
+  if (!entry || entry.complete || loadingOlder || !entry.list.length) return;
+  loadingOlder = true;
+  const { data, error } = await sb.from('messages').select(MCOLS).eq('chat_id', chatId).lt('id', entry.list[0].id)
+    .order('created_at', { ascending: false }).limit(PAGE);
+  loadingOlder = false;
+  if (error || state.openChatId !== chatId) return;
+  const older = (data || []).reverse();
+  if (older.length < PAGE) entry.complete = true;
+  if (!older.length) return;
+  entry.list = older.concat(entry.list);
+  const box = $('#messages');
+  const fromBottom = box.scrollHeight - box.scrollTop;
+  box.innerHTML = '';
+  renderMessages(box, entry.list, state.openPeer);
+  box.scrollTop = box.scrollHeight - fromBottom;
+  persist();
+}
+$('#messages').addEventListener('scroll', (e) => { if (e.target.scrollTop < 120) loadOlder(); }, { passive: true });
+
+function renderMessages(box, list, p) {
+  if (!list.length) {
+    box.innerHTML = `<div class="chat-hello">${avatar(p, 96)}<b></b><span class="muted">Напишите первое сообщение</span></div>`;
+    box.querySelector('.chat-hello b').append(p.name || p.username || '');
+    return;
+  }
+  list.forEach((m) => addMessage(m));
+}
+const rememberMsg = (chatId, m) => {
+  const c = cache.msgs.get(chatId);
+  if (c && m?.id && !c.list.some((x) => x.id === m.id)) { c.list.push(m); persist(); }
+};
+
+// одно сообщение: текст + время с галочками внутри пузыря, как в Telegram;
+// fresh — только что пришло или отправлено: выезжает с анимацией
+function addMessage(m, fresh = false) {
   const box = $('#messages');
   if (m.id && box.querySelector(`[data-mid="${m.id}"]`)) return null;
   box.querySelector('.chat-hello')?.remove();
@@ -1152,11 +1880,17 @@ function addMessage(m) {
   }
   const el = h(`
     <div class="msg ${mine ? 'is-mine' : ''} is-tail" data-mid="${m.id ?? ''}" data-at="${at}">
+      ${m.fwd_from ? '<span class="msg-fwd">Переслано от <b></b></span>' : ''}
+      ${m.reply_to ? `<button type="button" class="msg-quote" data-goto="${m.reply_to}"><b></b><span></span></button>` : ''}
       <span class="msg-text"></span><span class="msg-meta"><time>${clock(at)}</time>${mine ? tick(false) : ''}</span>
     </div>`);
   el.querySelector('.msg-text').innerHTML = emojify(m.body);
   el._body = m.body;
+  el._m = m;
+  if (m.fwd_from) fillFwd(el.querySelector('.msg-fwd'), m.fwd_from);
+  if (m.reply_to) fillQuote(el.querySelector('.msg-quote'), m.reply_to);
   if (!m.id) el.classList.add('is-pending');
+  if (fresh) el.classList.add('is-new');
   // подряд от одного человека — одна группа, «хвостик» только у последнего
   const last = box.lastElementChild;
   if (last && last.classList.contains('msg') && last.classList.contains('is-mine') === mine) {
@@ -1183,9 +1917,11 @@ function closeChat() {
   view.inert = true;
   document.body.classList.remove('chat-open');
   state.openChatId = null;
+  state.openPeer = null;
+  cancelReply();
+  // список и так свежий (его обновляет realtime) — просто убираем выделение, без запроса
   $$('#chat-list .chat-row').forEach((r) => r.classList.remove('is-active'));
-  if (state.chatChannel) { sb.removeChannel(state.chatChannel); state.chatChannel = null; }
-  if (state.tab === 'chats') loadChats();
+  updateChatsDot();
 }
 $('#chat-back').addEventListener('click', closeChat);
 
@@ -1203,24 +1939,264 @@ $('#msg-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const body = msgInput.value.trim();
   const chatId = state.openChatId;
+  const peer = state.openPeer;
   if (!body || !chatId) return;
+  if (peer && state.blocked.has(peer.id)) { toast(`Вы заблокировали @${peer.username}. Разблокируйте в профиле, чтобы написать`); return; }
+  const reply = state.replyTo;
+  cancelReply();
   msgInput.value = ''; msgInput.style.height = 'auto'; msgSend.disabled = true;
   msgInput.focus({ preventScroll: true });
-  const pending = addMessage({ body, sender_id: state.me.id });
+  const pending = addMessage({ body, sender_id: state.me.id, chat_id: chatId, reply_to: reply?.id || null }, true);
   scrollChat();
-  const { data, error } = await sb.from('messages').insert({ chat_id: chatId, sender_id: state.me.id, body }).select().single();
+  const ins = { chat_id: chatId, sender_id: state.me.id, body };
+  if (reply) ins.reply_to = reply.id;
+  const { data, error } = await sb.from('messages').insert(ins).select(MCOLS).single();
   if (error) { pending?.classList.add('is-failed'); toast(errText(error, 'Сообщение не отправлено')); return; }
+  rememberMsg(chatId, data);
   if (state.openChatId === chatId) addMessage(data);
+  touchChat(chatId, data, peer);
 });
 
+// Один канал realtime на всё приложение (не новый на каждую переписку) и только чужие события:
+// свои сообщения и свои «прочитано» мы и так знаем — их по сети не гоняем.
 function subscribeInbox() {
   if (state.inboxChannel) return;
+  const me = state.me.id;
   state.inboxChannel = sb.channel('inbox')
-    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (payload) => {
-      if (state.tab === 'chats') loadChats();
-      if (payload.new.sender_id !== state.me.id && state.openChatId !== payload.new.chat_id) {
-        $$('[data-nav="chats"]').forEach((x) => x.classList.add('has-dot'));
-      }
-    })
-    .subscribe();
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `sender_id=neq.${me}` },
+      (payload) => onIncoming(payload.new))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_reads', filter: `user_id=neq.${me}` },
+      (payload) => onOtherRead(payload.new))
+    // удаления фильтровать нельзя (так устроен Supabase) — приходит только номер сообщения
+    .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'messages' },
+      (payload) => onDeleted(payload.old?.id))
+    .subscribe((status) => {
+      if (status === 'SUBSCRIBED') {
+        // связь с realtime пропадала — могли что-то пропустить: один раз сверяемся с базой
+        if (state.rtDropped) { state.rtDropped = false; loadChats(true); if (state.openChatId) syncChat(state.openChatId, state.openPeer); }
+      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') state.rtDropped = true;
+    });
+}
+function onIncoming(m) {
+  if (!m?.chat_id) return;
+  rememberMsg(m.chat_id, m);
+  if (state.openChatId === m.chat_id) { addMessage(m, true); scrollChat(); markRead(m.chat_id, m.created_at); }
+  if (!touchChat(m.chat_id, m)) {
+    if (state.chats) loadChats(true); // чата ещё нет в списке (кто-то написал впервые) — список перечитываем один раз
+    else if (state.openChatId !== m.chat_id) $$('[data-nav="chats"]').forEach((x) => x.classList.add('has-dot'));
+  }
+}
+function onOtherRead(r) {
+  if (!r?.chat_id) return;
+  const c = (state.chats || []).find((x) => x.id === r.chat_id);
+  if (c) { c.other_read_at = r.read_at; renderChatList(); persist(); }
+  if (state.openChatId === r.chat_id) { state.otherReadAt = r.read_at; updateTicks(); }
+}
+
+// =====================================================================
+// сообщение: меню (правый клик / долгое нажатие), ответ (и свайпом влево), пересылка, удаление
+// =====================================================================
+const quoteCache = new Map(); // id → сообщение для цитаты (null — удалено)
+const msgBox = $('#messages');
+const replyBar = h(`<div class="reply-bar" id="msg-reply" hidden><span class="reply-ic">${icon('reply')}</span><span class="reply-main"><b></b><span></span></span><button type="button" class="reply-x" aria-label="Отменить ответ">${icon('close')}</button></div>`);
+$('#msg-form').before(replyBar);
+replyBar.querySelector('.reply-x').addEventListener('click', () => cancelReply());
+
+const whoName = (uid) => (uid === state.me.id ? (state.me.name || 'Вы') : (state.profiles.get(uid)?.name || state.profiles.get(uid)?.username || ''));
+const findMsg = (id) => (cache.msgs.get(state.openChatId)?.list || []).find((m) => m.id === id) || quoteCache.get(id);
+
+function fillQuote(btn, id, final = false) {
+  const m = findMsg(id);
+  const b = btn.querySelector('b');
+  const s = btn.querySelector('span');
+  if (m) {
+    b.textContent = whoName(m.sender_id);
+    s.textContent = m.body.replace(/\s+/g, ' ').slice(0, 120);
+    btn.classList.remove('is-unknown', 'is-gone');
+  } else if (quoteCache.has(id) || final) {
+    b.textContent = '';
+    s.textContent = 'Сообщение удалено';
+    btn.classList.add('is-gone');
+    btn.classList.remove('is-unknown');
+  } else {
+    s.textContent = '…';
+    btn.classList.add('is-unknown');
+    hydrateSoon();
+  }
+}
+function fillFwd(x, uid, final = false) {
+  x.dataset.uid = uid;
+  if (state.profiles.has(uid) || uid === state.me.id) { x.querySelector('b').textContent = whoName(uid); x.classList.remove('is-unknown'); }
+  else if (!final) { x.classList.add('is-unknown'); hydrateSoon(); }
+}
+// цитаты на старые (ещё не загруженные) сообщения и имена «Переслано от» — одним запросом на всё
+let hydrateTimer = null;
+function hydrateSoon() { clearTimeout(hydrateTimer); hydrateTimer = setTimeout(hydrate, 0); }
+async function hydrate() {
+  const chatId = state.openChatId;
+  const ids = [...new Set($$('.msg-quote.is-unknown', msgBox).map((b) => +b.dataset.goto))].filter((id) => !quoteCache.has(id));
+  if (ids.length) {
+    const { data, error } = await sb.from('messages').select(MCOLS).in('id', ids);
+    if (!error) ids.forEach((id) => quoteCache.set(id, (data || []).find((m) => m.id === id) || null));
+  }
+  const uids = $$('.msg-fwd.is-unknown', msgBox).map((x) => x.dataset.uid)
+    .concat([...quoteCache.values()].filter(Boolean).map((m) => m.sender_id));
+  await needProfiles(uids);
+  if (state.openChatId !== chatId) return;
+  $$('.msg-quote', msgBox).forEach((b) => fillQuote(b, +b.dataset.goto, true));
+  $$('.msg-fwd.is-unknown', msgBox).forEach((x) => fillFwd(x, x.dataset.uid, true));
+}
+// нажали на цитату — к исходному сообщению
+msgBox.addEventListener('click', (e) => {
+  const q = e.target.closest('.msg-quote');
+  if (!q) return;
+  const el = msgBox.querySelector(`[data-mid="${q.dataset.goto}"]`);
+  if (!el) { if (!q.classList.contains('is-gone')) toast('Это сообщение выше — прокрутите переписку вверх'); return; }
+  el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  el.classList.remove('is-flash'); void el.offsetWidth; el.classList.add('is-flash');
+});
+
+function startReply(m) {
+  if (!m?.id || !state.social) return;
+  state.replyTo = m;
+  replyBar.querySelector('b').textContent = whoName(m.sender_id);
+  replyBar.querySelector('.reply-main span').textContent = m.body.replace(/\s+/g, ' ').slice(0, 120);
+  replyBar.hidden = false;
+  msgInput.focus({ preventScroll: true });
+}
+function cancelReply() { state.replyTo = null; replyBar.hidden = true; }
+
+function msgMenu(el) {
+  const m = el._m;
+  if (!m?.id) return;
+  const mine = m.sender_id === state.me.id;
+  const items = [];
+  if (state.social) items.push({ label: 'Ответить', icon: 'reply', onClick: () => startReply(m) });
+  items.push({ label: 'Копировать', icon: 'copy', onClick: () => { navigator.clipboard?.writeText(m.body); toast('Скопировано'); } });
+  if (state.social) items.push({ label: 'Переслать', icon: 'forward', onClick: () => openForward(m) });
+  if (mine) {
+    items.push({ label: 'Удалить', icon: 'trashLine', danger: true, onClick: () => confirmBox({
+      title: 'Удалить сообщение?', text: 'Оно удалится и у Вас, и у собеседника.', ok: 'Удалить', danger: true, onOk: () => deleteMessage(m, true),
+    }) });
+  } else if (state.social) {
+    items.push({ label: 'Удалить у себя', icon: 'trashLine', danger: true, onClick: () => confirmBox({
+      title: 'Удалить сообщение у себя?', text: 'У собеседника оно останется.', ok: 'Удалить', danger: true, onOk: () => deleteMessage(m, false),
+    }) });
+  }
+  popMenu(el, items);
+}
+let touchMenuAt = 0;
+msgBox.addEventListener('contextmenu', (e) => {
+  const el = e.target.closest('.msg');
+  if (!el) return;
+  if (Date.now() - touchMenuAt < 1000) { e.preventDefault(); return; } // меню уже открыто долгим нажатием
+  if (window.getSelection()?.toString()) return; // выделили текст — обычное меню браузера
+  e.preventDefault();
+  msgMenu(el);
+});
+// телефон: долгое нажатие — меню; свайп влево — ответить (как в Telegram)
+let press = null;
+msgBox.addEventListener('touchstart', (e) => {
+  const el = e.target.closest('.msg');
+  if (!el || e.touches.length !== 1 || !el._m?.id) return;
+  const t = e.touches[0];
+  press = { el, x: t.clientX, y: t.clientY, dx: 0, swiping: false };
+  press.timer = setTimeout(() => {
+    if (!press || press.swiping) return;
+    touchMenuAt = Date.now();
+    navigator.vibrate?.(10);
+    msgMenu(press.el);
+    press = null;
+  }, 450);
+}, { passive: true });
+msgBox.addEventListener('touchmove', (e) => {
+  if (!press) return;
+  const t = e.touches[0];
+  const dx = t.clientX - press.x;
+  const dy = t.clientY - press.y;
+  if (!press.swiping && Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { clearTimeout(press.timer); press = null; return; }
+  if (Math.abs(dx) > 8) clearTimeout(press.timer);
+  if (state.social && dx < -8 && Math.abs(dx) > Math.abs(dy)) {
+    press.swiping = true;
+    press.dx = Math.max(dx, -80);
+    press.el.style.transform = `translateX(${press.dx}px)`;
+  }
+}, { passive: true });
+function endPress() {
+  if (!press) return;
+  clearTimeout(press.timer);
+  const { el, dx, swiping } = press;
+  press = null;
+  if (!swiping) return;
+  el.style.transition = 'transform 0.2s';
+  el.style.transform = '';
+  setTimeout(() => { el.style.transition = ''; }, 200);
+  if (dx <= -55) { navigator.vibrate?.(10); startReply(el._m); }
+}
+msgBox.addEventListener('touchend', endPress);
+msgBox.addEventListener('touchcancel', endPress);
+
+// переслать в другой (или этот же) чат: текст и «Переслано от» база берёт из оригинала
+async function openForward(m) {
+  if (!state.chats) await loadChats(true);
+  const chats = state.chats || [];
+  openSheet(`${sheetBar('Переслать')}<div class="sheet-scroll flist" id="fwd-list">${chats.length
+    ? chats.map((c) => {
+      const p = state.profiles.get(c.other_id) || {};
+      return `<button type="button" class="person person-link" data-fwd="${c.id}">${avatar(p, 44)}<span class="person-main"><b>${emojify(p.name || p.username || 'Без имени')}${vbadge(p)}</b><span class="muted">${p.username ? '@' + esc(p.username) : ''}</span></span></button>`;
+    }).join('')
+    : empty('Чатов пока нет', 'Найдите человека в поиске и напишите ему')}</div>`);
+  $('#fwd-list').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-fwd]');
+    if (!b || b.disabled) return;
+    const chatId = +b.dataset.fwd;
+    const peer = state.profiles.get(chats.find((x) => x.id === chatId)?.other_id);
+    if (peer && state.blocked.has(peer.id)) { toast(`Вы заблокировали @${peer.username}`); return; }
+    b.disabled = true;
+    const { data, error } = await sb.from('messages').insert({ chat_id: chatId, sender_id: state.me.id, body: m.body, fwd_of: m.id }).select(MCOLS).single();
+    if (error) { b.disabled = false; toast(errText(error, 'Не удалось переслать')); return; }
+    closeSheet();
+    rememberMsg(chatId, data);
+    if (state.openChatId === chatId) { addMessage(data, true); scrollChat(); }
+    touchChat(chatId, data, peer);
+    toast(peer ? `Переслано: ${peer.name || '@' + peer.username}` : 'Переслано');
+  });
+}
+
+// своё — удаляется у обоих; чужое — только у себя (база перестаёт его отдавать)
+async function deleteMessage(m, everyone) {
+  const { error, count } = everyone
+    ? await sb.from('messages').delete({ count: 'exact' }).eq('id', m.id)
+    : await sb.from('message_hides').insert({ user_id: state.me.id, message_id: m.id });
+  if ((error && error.code !== '23505') || (everyone && !count)) { toast('Не получилось удалить'); return; }
+  removeMessageLocal(m.chat_id, m.id);
+}
+function removeMessageLocal(chatId, id) {
+  const entry = cache.msgs.get(chatId);
+  if (entry) entry.list = entry.list.filter((x) => x.id !== id);
+  quoteCache.set(id, null);
+  if (state.openChatId === chatId) {
+    const top = msgBox.scrollTop;
+    msgBox.innerHTML = '';
+    renderMessages(msgBox, entry?.list || [], state.openPeer);
+    msgBox.scrollTop = top;
+    updateTicks();
+  }
+  const row = (state.chats || []).find((c) => c.id === chatId);
+  if (row && entry) {
+    const last = entry.list[entry.list.length - 1];
+    if (last) { row.last_body = last.body; row.last_sender = last.sender_id; row.last_at = last.created_at; }
+    else if (entry.complete) { row.last_body = null; row.last_sender = null; }
+    else unstamp('chats');
+    renderChatList();
+  }
+  persist();
+}
+// собеседник удалил сообщение (или я — с другого устройства)
+function onDeleted(id) {
+  if (!id) return;
+  for (const [chatId, entry] of cache.msgs) {
+    if (entry.list.some((m) => m.id === id)) { removeMessageLocal(chatId, id); return; }
+  }
+  if (quoteCache.get(id)) quoteCache.set(id, null);
 }

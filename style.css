@@ -196,12 +196,13 @@ body {
   isolation: isolate;
 }
 
-/* Android-ripple: круг растёт из точки нажатия */
+/* Android-ripple как в Telegram: большой бледный круг из точки нажатия,
+   с первого кадра во всю высоту — дальше расходится влево и вправо */
 .ripple {
   position: absolute;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.18);
-  transform: scale(0);
+  background: rgba(255, 255, 255, 0.14);
+  transform: scale(var(--s0, 0));
   pointer-events: none;
   z-index: -1;
   animation: rippleGrow 0.45s cubic-bezier(0.2, 0, 0, 1) forwards;
