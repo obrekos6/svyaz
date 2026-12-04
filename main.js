@@ -38,7 +38,7 @@ $$('.logo').forEach((el) => { el.innerHTML = `<span class="logo-ic">${LOGO_SVG}<
 
 // ---------- цвет оформления (как выбор темы в Telegram): 12 цветов кита ----------
 // версия сайта: показывается в настройках
-const VERSION = 'v1.2.0 beta';
+const VERSION = 'v1.2.1 beta';
 
 const ACCENTS = [
   ['Синий', '#0088FF'], ['Голубой', '#00C0E8'], ['Бирюзовый', '#00C3D0'], ['Мятный', '#00C8B3'],
@@ -115,6 +115,7 @@ const state = {
   profiles: new Map(), following: new Set(),
   isAdmin: false,
   social: true, // в базе есть 005_social.sql (ответы, репосты, блокировка)
+  media: false,  // в базе есть 006_media.sql (фото и HTML-страницы в публикациях)
   blocked: new Set(), replyTo: null,
 };
 const cacheProfiles = (rows) => (rows || []).forEach((r) => r && state.profiles.set(r.id, r));
@@ -140,7 +141,7 @@ const empty = (title, text) => `<div class="empty"><b>${esc(title)}</b><span>${e
 // =====================================================================
 async function startApp(user) {
   state.email = user.email;
-  let [{ data: me, error }] = await Promise.all([sb.from('profiles').select(PCOLS).eq('id', user.id).maybeSingle(), loadBlocks()]);
+  let [{ data: me, error }] = await Promise.all([sb.from('profiles').select(PCOLS).eq('id', user.id).maybeSingle(), loadBlocks(), probeMedia()]);
   if (error?.code === '42703') {
     // в базе ещё нет галочки (не выполнен 004_admin.sql) — работаем без неё
     PCOLS = PCOLS.replace(',verified', '');
@@ -289,7 +290,8 @@ const unstamp = (k) => { delete cache.time[k]; };
 const MIN = 60e3;
 // берём только нужные поля, а не всё подряд (select *)
 let PCOLS = 'id,username,name,bio,verified';
-let FCOLS = 'id,body,created_at,author_id,username,name,likes,comments,liked,verified,reposts,reposted';
+const MEDIA_COLS = ',media_type,media_path,media_w,media_h,media_name,media_size';
+let FCOLS = 'id,body,created_at,author_id,username,name,likes,comments,liked,verified,reposts,reposted' + MEDIA_COLS;
 let MCOLS = 'id,chat_id,sender_id,body,created_at,reply_to,fwd_from';
 let CCOLS = 'id,author_id,body,created_at,parent_id';
 const PAGE = 60; // сообщений за раз; более старые — при прокрутке вверх
@@ -393,6 +395,13 @@ async function loadBlocks() {
   state.blocked = new Set((data || []).map((x) => x.blocked_id));
 }
 
+// выполнен ли в базе 006_media.sql; limit(0) — в ответе ни одной строки, только «да/нет»
+async function probeMedia() {
+  const { error } = await sb.from('posts').select('media_path').limit(0);
+  state.media = !error;
+  if (error?.code === '42703') FCOLS = FCOLS.replace(MEDIA_COLS, '');
+}
+
 async function loadFollowing() {
   const { data } = await sb.from('follows').select('following_id').eq('follower_id', state.me.id);
   state.following = new Set((data || []).map((x) => x.following_id));
@@ -471,6 +480,7 @@ function postCard(p) {
         <button type="button" class="icon-btn post-more rp" aria-label="Ещё">${icon('more')}</button>
       </header>
       <div class="post-body"></div>
+      ${mediaHTML(p)}
       <footer class="post-foot">
         <button type="button" class="chip chip-like rp ${p.liked ? 'is-on' : ''}" aria-label="Нравится">
           <span class="chip-ic"><span class="is-line">${icon('heart')}</span><span class="is-fill">${icon('heartFill')}</span></span><span class="chip-n n-likes"></span>
@@ -484,10 +494,183 @@ function postCard(p) {
   el.querySelector('.post-name').insertAdjacentHTML('beforeend', vbadge(p));
   el.querySelector('.post-user').textContent = '@' + p.username;
   el.querySelector('.post-body').innerHTML = emojify(p.body);
+  const pf = el.querySelector('.post-file b');
+  if (pf) pf.textContent = p.media_name || 'page.html';
   el._post = p;
   renderCounts(el);
   return el;
 }
+
+// ---------- вложения: одно фото или одна HTML-страница ----------
+// файлы лежат в Supabase Storage; имя у каждого своё и не меняется, поэтому браузер
+// хранит их у себя год (Cache-Control) и второй раз не скачивает
+const mediaUrl = (path) => `${SUPABASE_URL}/storage/v1/object/public/media/${path}`;
+const fmtSize = (n) => n < 1024 ? `${n} Б` : n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} КБ` : `${(n / 1048576).toFixed(1).replace('.', ',')} МБ`;
+
+function mediaHTML(p) {
+  if (!p.media_path) return '';
+  if (p.media_type === 'photo') {
+    // в ленте — от 4:5 (вертикальное) до 1.91:1 (широкое), лишнее обрезается; целиком — в просмотре
+    const r = Math.min(1.91, Math.max(0.8, (p.media_w || 1) / (p.media_h || 1)));
+    return `<button type="button" class="post-photo" aria-label="Открыть фото" style="aspect-ratio:${r.toFixed(4)}"><img src="${esc(mediaUrl(p.media_path))}" alt="" loading="lazy" decoding="async"></button>`;
+  }
+  if (p.media_type === 'html') {
+    return `<button type="button" class="post-file rp" aria-label="Открыть страницу"><span class="pf-ic">${icon('file')}</span>` +
+      `<span class="pf-main"><b></b><span class="pf-sub">HTML-страница${p.media_size ? ' · ' + fmtSize(p.media_size) : ''}</span></span>` +
+      `<span class="pf-open">Открыть</span></button>`;
+  }
+  return '';
+}
+
+// фото не загрузилось (удалено или нет сети) — вместо значка «битой» картинки остаётся серая подложка
+document.addEventListener('error', (e) => {
+  if (e.target.matches?.('.post-photo img')) e.target.style.visibility = 'hidden';
+}, true);
+
+// фото целиком: тёмный фон, нажатие или Esc — закрыть
+function openPhoto(p) {
+  const v = h(`<div class="viewer" role="dialog" aria-label="Фото"><button type="button" class="viewer-x" aria-label="Закрыть">${icon('close')}</button><img alt=""></div>`);
+  v.querySelector('img').src = mediaUrl(p.media_path);
+  const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  const close = () => {
+    document.removeEventListener('keydown', onKey, true);
+    v.classList.remove('is-open');
+    setTimeout(() => v.remove(), 220);
+  };
+  v.addEventListener('click', close);
+  document.addEventListener('keydown', onKey, true);
+  document.body.appendChild(v);
+  requestAnimationFrame(() => requestAnimationFrame(() => v.classList.add('is-open')));
+}
+
+// HTML-страница: скачивается только по нажатию «Открыть», в сжатом виде (gzip), и
+// показывается в песочнице frame.html — без доступа к связи, аккаунту и интернету
+const htmlCache = new Map();
+async function gunzipText(buf) {
+  const stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Response(stream).text();
+}
+async function openHtml(p) {
+  const v = h(`
+    <div class="page-viewer" role="dialog">
+      <div class="pv-bar">
+        <button type="button" class="icon-btn pv-x rp" aria-label="Закрыть">${icon('close')}</button>
+        <div class="pv-title"><b></b><span></span></div>
+        <span class="pv-ic">${icon('browser')}</span>
+      </div>
+      <div class="pv-note">Страница от другого человека. Не вводите в ней почту и код из письма.</div>
+      <div class="pv-body"><div class="pv-load">Загружаем…</div></div>
+    </div>`);
+  v.querySelector('.pv-title b').textContent = p.media_name || 'page.html';
+  v.querySelector('.pv-title span').textContent = '@' + p.username;
+  const body = v.querySelector('.pv-body');
+  let onMsg = null;
+  const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  const close = () => {
+    document.removeEventListener('keydown', onKey, true);
+    if (onMsg) window.removeEventListener('message', onMsg);
+    v.classList.remove('is-open');
+    setTimeout(() => v.remove(), 350);
+  };
+  v.querySelector('.pv-x').addEventListener('click', close);
+  document.addEventListener('keydown', onKey, true);
+  document.body.appendChild(v);
+  requestAnimationFrame(() => requestAnimationFrame(() => v.classList.add('is-open')));
+
+  let html = htmlCache.get(p.media_path);
+  if (html === undefined) {
+    try {
+      const r = await fetchT(mediaUrl(p.media_path));
+      if (!r.ok) throw new Error(r.status);
+      html = await gunzipText(await r.arrayBuffer());
+      htmlCache.set(p.media_path, html);
+    } catch (e) {
+      if (v.isConnected) body.innerHTML = empty('Не удалось открыть страницу', 'Проверьте соединение и попробуйте ещё раз');
+      return;
+    }
+  }
+  if (!v.isConnected) return;
+  const fr = document.createElement('iframe');
+  fr.className = 'pv-frame';
+  // без allow-same-origin: у страницы «чужой» адрес, до localStorage связи (а значит и до входа) ей не добраться
+  fr.setAttribute('sandbox', 'allow-scripts allow-pointer-lock');
+  fr.setAttribute('referrerpolicy', 'no-referrer');
+  fr.title = p.media_name || 'HTML-страница';
+  onMsg = (e) => {
+    if (e.source !== fr.contentWindow || e.data !== 'svyaz:ready') return;
+    window.removeEventListener('message', onMsg);
+    onMsg = null;
+    fr.contentWindow.postMessage(html, '*');
+  };
+  window.addEventListener('message', onMsg);
+  fr.src = 'frame.html';
+  body.replaceChildren(fr);
+}
+
+// ---------- сжатие перед отправкой: чем меньше файл, тем меньше тратится лимит ----------
+const PHOTO_SIDE = 1080;          // длинная сторона фото, px
+const PHOTO_TARGET = 100 * 1024;  // стараемся уложиться в 100 КБ
+const FILE_MAX = 290 * 1024;      // жёсткий предел (в базе — 300 КБ)
+const HTML_MAX = 1024 * 1024;     // исходный HTML — до 1 МБ (сжатый получится в разы меньше)
+let webpOK;
+const canWebp = () => {
+  if (webpOK === undefined) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 1;
+    webpOK = c.toDataURL('image/webp').startsWith('data:image/webp');
+  }
+  return webpOK;
+};
+const toBlob = (cv, type, q) => new Promise((res) => cv.toBlob(res, type, q));
+async function decodeImage(file) {
+  try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { /* ниже — через <img> */ }
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    return img;
+  } finally { URL.revokeObjectURL(url); }
+}
+async function compressPhoto(file) {
+  const src = await decodeImage(file);
+  const W = src.width, H = src.height;
+  const type = canWebp() ? 'image/webp' : 'image/jpeg';
+  let scale = Math.min(1, PHOTO_SIDE / Math.max(W, H));
+  let best = null;
+  for (let step = 0; step < 3; step++) {
+    const w = Math.max(1, Math.round(W * scale)), hh = Math.max(1, Math.round(H * scale));
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = hh;
+    const ctx = cv.getContext('2d');
+    if (type === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, hh); } // у JPEG нет прозрачности
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(src, 0, 0, w, hh);
+    for (const q of [0.72, 0.62, 0.52, 0.42]) {
+      const blob = await toBlob(cv, type, q);
+      if (!blob) continue;
+      if (!best || blob.size < best.blob.size) best = { blob, w, h: hh };
+      if (blob.size <= PHOTO_TARGET) { src.close?.(); return { ...best, type }; }
+    }
+    scale *= 0.8;
+  }
+  src.close?.();
+  if (!best || best.blob.size > FILE_MAX) throw new Error('big');
+  return { ...best, type };
+}
+async function gzipText(text) {
+  const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'));
+  return new Response(stream).blob();
+}
+// crypto.randomUUID есть только на https — для проверки по локальной сети делаем сами
+const uuid = () => crypto.randomUUID ? crypto.randomUUID()
+  : ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16));
+const uploadErr = (error) => {
+  const m = error?.message || '';
+  if (/row-level security|unauthorized|403/i.test(m)) return 'Лимит файлов на сегодня исчерпан. Попробуйте позже';
+  if (/exceeded|too large|size/i.test(m)) return 'Файл слишком большой';
+  return 'Не получилось загрузить файл';
+};
 function renderCounts(el) {
   const p = el._post;
   el.querySelector('.n-likes').textContent = p.likes ? compact(p.likes) : '';
@@ -501,6 +684,8 @@ document.addEventListener('click', (e) => {
   if (!card?._post) return;
   const p = card._post;
   if (e.target.closest('.post-author')) { openUser(p.author_id); return; }
+  if (e.target.closest('.post-photo')) { openPhoto(p); return; }
+  if (e.target.closest('.post-file')) { openHtml(p); return; }
   if (e.target.closest('.chip-like')) { toggleLike(p); return; }
   if (e.target.closest('.chip-comment')) { openPost(p); return; }
   if (e.target.closest('.chip-repost')) { toggleRepost(p); return; }
@@ -557,7 +742,7 @@ function sharePost(p) {
 }
 
 // ---------- маленькое всплывающее меню у кнопки (контекстное меню кита) ----------
-function popMenu(anchor, items) {
+function popMenu(anchor, items, align = 'right') {
   closePop();
   const wrap = h(`<div class="pop-wrap"><div class="pop" role="menu"></div></div>`);
   const menu = wrap.firstElementChild;
@@ -568,13 +753,13 @@ function popMenu(anchor, items) {
     menu.appendChild(b);
   });
   document.body.appendChild(wrap);
-  // справа под кнопкой; если не влезает вниз — над ней
+  // под кнопкой (по её правому краю, или левому — align='left'); если не влезает вниз — над ней
   const r = anchor.getBoundingClientRect();
   const mh = menu.offsetHeight, mw = menu.offsetWidth;
   const below = r.bottom + 6 + mh < window.innerHeight - 12;
   menu.style.top = (below ? r.bottom + 6 : r.top - 6 - mh) + 'px';
-  menu.style.left = Math.max(12, Math.min(r.right - mw, window.innerWidth - mw - 12)) + 'px';
-  menu.style.transformOrigin = below ? 'top right' : 'bottom right';
+  menu.style.left = Math.max(12, Math.min(align === 'left' ? r.left : r.right - mw, window.innerWidth - mw - 12)) + 'px';
+  menu.style.transformOrigin = `${below ? 'top' : 'bottom'} ${align}`;
   wrap.addEventListener('click', (e) => { if (e.target === wrap) closePop(); });
   requestAnimationFrame(() => wrap.classList.add('is-open'));
 }
@@ -621,7 +806,7 @@ document.addEventListener('keydown', (e) => {
 
 function postMenu(p, anchor) {
   const mine = p.author_id === state.me.id;
-  const items = [{ label: 'Копировать текст', icon: 'copy', onClick: () => { navigator.clipboard?.writeText(p.body); toast('Скопировано'); } }];
+  const items = p.body ? [{ label: 'Копировать текст', icon: 'copy', onClick: () => { navigator.clipboard?.writeText(p.body); toast('Скопировано'); } }] : [];
   if (!mine && p.reposts !== undefined) items.unshift({ label: p.reposted ? 'Отменить репост' : 'Репост', icon: 'repost', onClick: () => toggleRepost(p) });
   if (!mine) items.push({ label: 'Профиль автора', icon: 'profile', onClick: () => openUser(p.author_id) });
   if (!mine && state.isAdmin) items.push({ label: 'Удалить как админ', icon: 'trashLine', danger: true, onClick: () => confirmBox({
@@ -635,6 +820,7 @@ function postMenu(p, anchor) {
 async function deletePost(p) {
   const { error, count } = await sb.from('posts').delete({ count: 'exact' }).eq('id', p.id);
   if (error || count === 0) { toast('Не получилось удалить'); return; }
+  if (p.media_path) sb.storage.from('media').remove([p.media_path]); // файл больше не нужен — освобождаем место
   Object.keys(cache.feed).forEach((m) => { cache.feed[m] = cache.feed[m].filter((x) => x.id !== p.id); });
   cache.grid.forEach((rows, k) => cache.grid.set(k, rows.filter((x) => x.id !== p.id)));
   const st = cache.stats.get(p.author_id);
@@ -761,23 +947,100 @@ function openCompose() {
       <div class="compose-row">
         <div class="compose-who">${avatar(state.me, 32)}<b>${esc(state.me.username)}${vbadge(state.me)}</b></div>
         <textarea id="compose-text" maxlength="2000" placeholder="Что нового?" rows="6"></textarea>
-        <div class="compose-count" id="compose-count">0/2000</div>
+        <div class="compose-att" id="compose-att" hidden></div>
+        <div class="compose-tools">
+          ${state.media ? `<button type="button" class="icon-btn compose-attach rp" id="compose-attach" aria-label="Прикрепить">${icon('attach')}</button>` : '<span></span>'}
+          <div class="compose-count" id="compose-count">0/2000</div>
+        </div>
+        <input type="file" id="compose-photo" accept="image/*" hidden>
+        <input type="file" id="compose-html" accept=".html,.htm,text/html" hidden>
       </div>
     </form>`);
   const ta = $('#compose-text');
   const send = $('#compose-send');
+  const attBox = $('#compose-att');
+  let att = null;      // { kind: 'photo' | 'html', blob, type, ext, w, h, name, size }
+  let attBusy = false; // идёт сжатие
+  let attToken = 0;
+  const update = () => { send.disabled = attBusy || (!ta.value.trim() && !att); };
+  const showAtt = () => {
+    attBox.hidden = !att && !attBusy;
+    if (attBusy) { attBox.innerHTML = '<div class="att-busy">Сжимаем…</div>'; return; }
+    if (!att) { attBox.innerHTML = ''; return; }
+    if (att.kind === 'photo') {
+      attBox.innerHTML = `<div class="att-photo"><img alt=""><span class="att-size">${fmtSize(att.blob.size)}</span><button type="button" class="att-x" aria-label="Убрать фото">${icon('close')}</button></div>`;
+      const img = attBox.querySelector('img');
+      img.src = URL.createObjectURL(att.blob);
+      img.onload = () => URL.revokeObjectURL(img.src);
+    } else {
+      attBox.innerHTML = `<div class="att-file"><span class="pf-ic">${icon('file')}</span><span class="pf-main"><b></b><span class="pf-sub">${fmtSize(att.size)} → ${fmtSize(att.blob.size)} после сжатия</span></span><button type="button" class="att-x" aria-label="Убрать файл">${icon('close')}</button></div>`;
+      attBox.querySelector('b').textContent = att.name;
+    }
+  };
+  attBox.addEventListener('click', (e) => { if (e.target.closest('.att-x')) { att = null; attToken++; showAtt(); update(); } });
+  const pick = async (kind, file) => {
+    if (!file) return;
+    const token = ++attToken;
+    att = null; attBusy = true; showAtt(); update();
+    let next = null, err = '';
+    try {
+      if (kind === 'photo') {
+        const r = await compressPhoto(file);
+        next = { kind, blob: r.blob, type: r.type, ext: r.type === 'image/webp' ? 'webp' : 'jpg', w: r.w, h: r.h };
+      } else {
+        if (!/\.html?$/i.test(file.name)) err = 'Можно прикрепить только .html-файл';
+        else if (file.size > HTML_MAX) err = 'HTML-файл больше 1 МБ';
+        else {
+          const blob = await gzipText(await file.text());
+          if (blob.size > FILE_MAX) err = 'Файл слишком большой даже после сжатия';
+          else next = { kind, blob, type: 'application/gzip', ext: 'html.gz', name: file.name.slice(0, 100), size: file.size };
+        }
+      }
+    } catch (e2) {
+      err = kind === 'photo' ? 'Не получилось открыть фото. Попробуйте другое (JPG или PNG)' : 'Не получилось прочитать файл';
+    }
+    if (token !== attToken) return; // за это время выбрали другой файл или убрали вложение
+    attBusy = false; att = next; showAtt(); update();
+    if (err) toast(err);
+  };
+  if (state.media) {
+    const photoIn = $('#compose-photo'), htmlIn = $('#compose-html');
+    photoIn.addEventListener('change', () => { pick('photo', photoIn.files[0]); photoIn.value = ''; });
+    htmlIn.addEventListener('change', () => { pick('html', htmlIn.files[0]); htmlIn.value = ''; });
+    $('#compose-attach').addEventListener('click', (e) => popMenu(e.currentTarget, [
+      { label: 'Фото', icon: 'image', onClick: () => photoIn.click() },
+      { label: 'HTML-страница', icon: 'file', onClick: () => htmlIn.click() },
+    ], 'left'));
+  }
   ta.addEventListener('input', () => {
-    send.disabled = !ta.value.trim();
+    update();
     $('#compose-count').textContent = `${ta.value.length}/2000`;
   });
   setTimeout(() => ta.focus(), 260);
   $('#compose-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const body = ta.value.trim();
-    if (!body || send.disabled) return;
+    if ((!body && !att) || send.disabled) return;
     send.disabled = true;
-    const { data: row, error } = await sb.from('posts').insert({ author_id: state.me.id, body }).select('id,body,created_at').single();
-    if (error) { send.disabled = false; toast(errText(error, 'Не получилось опубликовать')); return; }
+    send.classList.add('is-busy');
+    const fail = (text) => { send.classList.remove('is-busy'); update(); toast(text); };
+    // сначала файл, потом публикация со ссылкой на него (база проверит, что файл на месте)
+    let media = {};
+    if (att) {
+      const path = `${state.me.id}/${uuid()}.${att.ext}`;
+      const { error: upErr } = await sb.storage.from('media').upload(path, att.blob, { contentType: att.type, cacheControl: '31536000', upsert: false });
+      if (upErr) { fail(uploadErr(upErr)); return; }
+      media = att.kind === 'photo'
+        ? { media_type: 'photo', media_path: path, media_w: att.w, media_h: att.h }
+        : { media_type: 'html', media_path: path, media_name: att.name, media_size: att.size };
+    }
+    const { data: row, error } = await sb.from('posts').insert({ author_id: state.me.id, body, ...media })
+      .select('id,body,created_at' + (att ? MEDIA_COLS : '')).single();
+    if (error) {
+      if (media.media_path) sb.storage.from('media').remove([media.media_path]); // публикации нет — файл не нужен
+      fail(errText(error, 'Не получилось опубликовать'));
+      return;
+    }
     closeSheet();
     toast('Публикация опубликована');
     // своя публикация известна целиком — кладём её в ленту и профиль сами, ничего не скачивая заново
@@ -815,7 +1078,8 @@ async function openPost(p) {
     </form>`);
   $('#comments .is-caption b').textContent = p.username;
   $('#comments .is-caption b').insertAdjacentHTML('beforeend', vbadge(p));
-  $('#comments .is-caption .c-text').innerHTML = emojify(p.body);
+  $('#comments .is-caption .c-text').innerHTML = p.body ? emojify(p.body)
+    : `<span class="muted">${p.media_type === 'photo' ? 'Фото' : esc(p.media_name || 'HTML-страница')}</span>`;
 
   const rowsBox = $('#comment-rows');
   const input = $('#comment-input');
@@ -1389,6 +1653,12 @@ const SHEETS_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="tru
 const LOAD_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><rect x="5" y="8" width="20" height="3" rx="1.5"/><rect x="5" y="14" width="20" height="10" rx="3" opacity=".55"/></svg>';
 const LOCK_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M15 4.5a6 6 0 0 0-6 6V13h-.6A2.4 2.4 0 0 0 6 15.4v8.2A2.4 2.4 0 0 0 8.4 26h13.2a2.4 2.4 0 0 0 2.4-2.4v-8.2a2.4 2.4 0 0 0-2.4-2.4H21v-2.5a6 6 0 0 0-6-6Zm-3.6 6a3.6 3.6 0 0 1 7.2 0V13h-7.2v-2.5Z"/></svg>';
 const RELEASES = [
+  { version: '1.2.1 beta', items: [
+    { ic: icon('image'), color: '#34C759', title: 'Фото в публикациях',
+      text: 'Прикрепите к публикации фото — скрепка в окне «Новая публикация». Фото сжимается прямо на устройстве, поэтому загружается быстро даже с плохим интернетом.' },
+    { ic: icon('file'), color: '#0088FF', title: 'HTML-страницы',
+      text: 'К публикации можно прикрепить HTML-файл — игру или страничку. Она откроется прямо в связи, в защищённом окне без доступа к Вашему аккаунту.' },
+  ] },
   { version: '1.2.0 beta', items: [
     { ic: icon('repost'), color: '#34C759', title: 'Репосты',
       text: 'Делитесь чужими публикациями через «⋯» — они появятся во вкладке «Репосты» в Вашем профиле. Под публикацией виден счётчик репостов.' },
@@ -1527,7 +1797,9 @@ async function loadAdminStats() {
   const fresh = !box.querySelector('.kset-row');
   box.innerHTML = row('Пользователи', s.users, s.users_today) + row('Публикации', s.posts, s.posts_today) +
     row('Комментарии', s.comments) + row('Лайки', s.likes) + row('Чаты', s.chats) +
-    row('Сообщения', s.messages, s.messages_today) + row('С галочкой', s.verified);
+    row('Сообщения', s.messages, s.messages_today) + row('С галочкой', s.verified) +
+    (s.media_files === undefined ? '' : row('Фото и страницы', s.media_files) +
+      `<div class="kset-row is-static"><span class="kset-label">Место под файлы</span><span class="kset-value">${fmtSize(Number(s.media_bytes || 0))} из 1 ГБ</span></div>`);
   if (fresh) appear(box);
 }
 

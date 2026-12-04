@@ -20,7 +20,8 @@ const fetchT = (url, opts = {}) => {
   const c = new AbortController();
   const s = opts.signal;
   if (s) { if (s.aborted) c.abort(); else s.addEventListener('abort', () => c.abort(), { once: true }); }
-  setTimeout(() => c.abort(), API_TIMEOUT);
+  // загрузке файла на медленном интернете нужно больше времени
+  setTimeout(() => c.abort(), opts.body instanceof FormData || opts.body instanceof Blob ? 120000 : API_TIMEOUT);
   return fetch(url, { ...opts, signal: c.signal });
 };
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { global: { fetch: fetchT } });

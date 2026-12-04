@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <!-- Песочница для HTML-страниц из публикаций. Открывается только внутри связи, во фрейме sandbox
+       без allow-same-origin: у страницы «чужой» адрес, до входа и данных связи ей не добраться.
+       Свои скрипты и стили страница запустит, а в интернет не выйдет: ни запросов, ни внешних файлов, ни форм. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob: data:; style-src 'unsafe-inline' blob: data:; img-src data: blob:; media-src data: blob:; font-src data: blob:; worker-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src blob: data:">
+  <meta name="referrer" content="no-referrer">
+  <title>страница</title>
+</head>
+<body>
+<script>
+  // ждём текст страницы от связи (только от родительского окна и только один раз) и подменяем им этот документ;
+  // правила безопасности выше остаются в силе и для новой страницы
+  (function () {
+    if (window.parent === window) { document.body.textContent = 'Эта страница открывается только внутри связи.'; return; }
+    function onMsg(e) {
+      if (e.source !== window.parent || typeof e.data !== 'string') return;
+      window.removeEventListener('message', onMsg);
+      document.open();
+      document.write(e.data);
+      document.close();
+    }
+    window.addEventListener('message', onMsg);
+    window.parent.postMessage('svyaz:ready', '*');
+  })();
+</script>
+</body>
+</html>

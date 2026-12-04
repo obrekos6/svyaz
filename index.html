@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <!-- что странице разрешено загружать: только свои файлы, Supabase и картинки эмодзи с jsDelivr -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.jsdelivr.net/npm/emoji-datasource-apple@15.1.2/; font-src 'self'; connect-src 'self' https://nqedxyqdxjrdwynnczji.supabase.co wss://nqedxyqdxjrdwynnczji.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+  <!-- что странице разрешено загружать: только свои файлы, Supabase (данные и фото) и картинки эмодзи с jsDelivr;
+       во фрейме — только своя песочница frame.html для HTML-страниц из публикаций -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net/npm/emoji-datasource-apple@15.1.2/ https://nqedxyqdxjrdwynnczji.supabase.co/storage/v1/object/public/media/; font-src 'self'; connect-src 'self' https://nqedxyqdxjrdwynnczji.supabase.co wss://nqedxyqdxjrdwynnczji.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>связь</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
