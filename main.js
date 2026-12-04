@@ -38,7 +38,7 @@ $$('.logo').forEach((el) => { el.innerHTML = `<span class="logo-ic">${LOGO_SVG}<
 
 // ---------- цвет оформления (как выбор темы в Telegram): 12 цветов кита ----------
 // версия сайта: показывается в настройках
-const VERSION = 'v1.2.1 beta';
+const VERSION = 'v1.2.2 beta';
 
 const ACCENTS = [
   ['Синий', '#0088FF'], ['Голубой', '#00C0E8'], ['Бирюзовый', '#00C3D0'], ['Мятный', '#00C8B3'],
@@ -504,7 +504,11 @@ function postCard(p) {
 // ---------- вложения: одно фото или одна HTML-страница ----------
 // файлы лежат в Supabase Storage; имя у каждого своё и не меняется, поэтому браузер
 // хранит их у себя год (Cache-Control) и второй раз не скачивает
-const mediaUrl = (path) => `${SUPABASE_URL}/storage/v1/object/public/media/${path}`;
+// фото (и HTML из версии 1.2.1) — в корзине media, путь «<id>/<файл>»;
+// HTML — в корзинах html (до 5 МБ) и html-xl (с галочкой, до 25 МБ), путь «<корзина>/<id>/<файл>»
+const splitMedia = (path) => { const m = /^(html|html-xl)\/(.+)$/.exec(path); return m ? [m[1], m[2]] : ['media', path]; };
+const mediaUrl = (path) => { const [b, n] = splitMedia(path); return `${SUPABASE_URL}/storage/v1/object/public/${b}/${n}`; };
+const removeMedia = (path) => { const [b, n] = splitMedia(path); return sb.storage.from(b).remove([n]); };
 const fmtSize = (n) => n < 1024 ? `${n} Б` : n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} КБ` : `${(n / 1048576).toFixed(1).replace('.', ',')} МБ`;
 
 function mediaHTML(p) {
@@ -545,10 +549,21 @@ function openPhoto(p) {
 
 // HTML-страница: скачивается только по нажатию «Открыть», в сжатом виде (gzip), и
 // показывается в песочнице frame.html — без доступа к связи, аккаунту и интернету
-const htmlCache = new Map();
-async function gunzipText(buf) {
-  const stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
-  return new Response(stream).text();
+const htmlCache = new Map(); // только небольшие страницы; большие и так лежат в кэше браузера
+const MB = 1048576;
+// распаковка с пределом: файл, который «раздувается» сверх лимита, не откроется и не повесит телефон
+async function gunzipText(blob, cap) {
+  const reader = blob.stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+  const parts = [];
+  let n = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    n += value.length;
+    if (n > cap) { reader.cancel(); throw new Error('big'); }
+    parts.push(value);
+  }
+  return new TextDecoder().decode(await new Blob(parts).arrayBuffer());
 }
 async function openHtml(p) {
   const v = h(`
@@ -565,8 +580,10 @@ async function openHtml(p) {
   v.querySelector('.pv-title span').textContent = '@' + p.username;
   const body = v.querySelector('.pv-body');
   let onMsg = null;
+  const dl = new AbortController();
   const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
   const close = () => {
+    dl.abort(); // закрыли, не дождавшись, — докачивать незачем
     document.removeEventListener('keydown', onKey, true);
     if (onMsg) window.removeEventListener('message', onMsg);
     v.classList.remove('is-open');
@@ -579,15 +596,33 @@ async function openHtml(p) {
 
   let html = htmlCache.get(p.media_path);
   if (html === undefined) {
+    const load = body.querySelector('.pv-load');
+    // на скачивание — не меньше 30 с, для больших файлов — исходя из скорости от 20 КБ/с
+    const timer = setTimeout(() => dl.abort(), Math.max(30000, (p.media_size || 0) / 20));
     try {
-      const r = await fetchT(mediaUrl(p.media_path));
+      const r = await fetch(mediaUrl(p.media_path), { signal: dl.signal });
       if (!r.ok) throw new Error(r.status);
-      html = await gunzipText(await r.arrayBuffer());
-      htmlCache.set(p.media_path, html);
+      const total = Number(r.headers.get('content-length')) || 0;
+      const reader = r.body.getReader();
+      const parts = [];
+      let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        parts.push(value);
+        got += value.length;
+        if (total > 256 * 1024) load.textContent = `Загружаем… ${Math.min(99, Math.round(got / total * 100))}% из ${fmtSize(total)}`;
+      }
+      if (total > 256 * 1024) load.textContent = 'Открываем…';
+      const cap = (splitMedia(p.media_path)[0] === 'html-xl' ? 25 : 5) * MB * 1.01;
+      html = await gunzipText(new Blob(parts), cap);
+      if (html.length < 2 * MB) htmlCache.set(p.media_path, html);
     } catch (e) {
-      if (v.isConnected) body.innerHTML = empty('Не удалось открыть страницу', 'Проверьте соединение и попробуйте ещё раз');
+      if (v.isConnected) body.innerHTML = e.message === 'big'
+        ? empty('Страница слишком большая', 'Её нельзя открыть в связи')
+        : empty('Не удалось открыть страницу', 'Проверьте соединение и попробуйте ещё раз');
       return;
-    }
+    } finally { clearTimeout(timer); }
   }
   if (!v.isConnected) return;
   const fr = document.createElement('iframe');
@@ -611,7 +646,10 @@ async function openHtml(p) {
 const PHOTO_SIDE = 1080;          // длинная сторона фото, px
 const PHOTO_TARGET = 100 * 1024;  // стараемся уложиться в 100 КБ
 const FILE_MAX = 290 * 1024;      // жёсткий предел (в базе — 300 КБ)
-const HTML_MAX = 1024 * 1024;     // исходный HTML — до 1 МБ (сжатый получится в разы меньше)
+// исходный HTML: у аккаунтов с галочкой — до 25 МБ, у остальных — до 5 МБ (сжатый получится меньше)
+const htmlLimit = () => (state.me?.verified ? 25 : 5) * 1048576;
+const htmlBucket = () => state.me?.verified ? 'html-xl' : 'html';
+const BUCKET_MAX = { html: 5505024, 'html-xl': 27525120 }; // пределы корзин в базе (сжатый файл)
 let webpOK;
 const canWebp = () => {
   if (webpOK === undefined) {
@@ -658,9 +696,9 @@ async function compressPhoto(file) {
   if (!best || best.blob.size > FILE_MAX) throw new Error('big');
   return { ...best, type };
 }
-async function gzipText(text) {
-  const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'));
-  return new Response(stream).blob();
+// сжатие потоком: файл не превращается в строку целиком, даже 25 МБ сжимаются быстро
+async function gzipBlob(blob) {
+  return new Response(blob.stream().pipeThrough(new CompressionStream('gzip'))).blob();
 }
 // crypto.randomUUID есть только на https — для проверки по локальной сети делаем сами
 const uuid = () => crypto.randomUUID ? crypto.randomUUID()
@@ -669,6 +707,7 @@ const uploadErr = (error) => {
   const m = error?.message || '';
   if (/row-level security|unauthorized|403/i.test(m)) return 'Лимит файлов на сегодня исчерпан. Попробуйте позже';
   if (/exceeded|too large|size/i.test(m)) return 'Файл слишком большой';
+  if (/abort/i.test(m)) return 'Файл не успел загрузиться. Попробуйте интернет побыстрее';
   return 'Не получилось загрузить файл';
 };
 function renderCounts(el) {
@@ -820,7 +859,7 @@ function postMenu(p, anchor) {
 async function deletePost(p) {
   const { error, count } = await sb.from('posts').delete({ count: 'exact' }).eq('id', p.id);
   if (error || count === 0) { toast('Не получилось удалить'); return; }
-  if (p.media_path) sb.storage.from('media').remove([p.media_path]); // файл больше не нужен — освобождаем место
+  if (p.media_path) removeMedia(p.media_path); // файл больше не нужен — освобождаем место
   Object.keys(cache.feed).forEach((m) => { cache.feed[m] = cache.feed[m].filter((x) => x.id !== p.id); });
   cache.grid.forEach((rows, k) => cache.grid.set(k, rows.filter((x) => x.id !== p.id)));
   const st = cache.stats.get(p.author_id);
@@ -988,12 +1027,14 @@ function openCompose() {
         const r = await compressPhoto(file);
         next = { kind, blob: r.blob, type: r.type, ext: r.type === 'image/webp' ? 'webp' : 'jpg', w: r.w, h: r.h };
       } else {
+        const bucket = htmlBucket();
         if (!/\.html?$/i.test(file.name)) err = 'Можно прикрепить только .html-файл';
-        else if (file.size > HTML_MAX) err = 'HTML-файл больше 1 МБ';
+        else if (!file.size) err = 'Файл пустой';
+        else if (file.size > htmlLimit()) err = state.me.verified ? 'HTML-файл больше 25 МБ' : 'HTML-файл больше 5 МБ. С галочкой можно до 25 МБ';
         else {
-          const blob = await gzipText(await file.text());
-          if (blob.size > FILE_MAX) err = 'Файл слишком большой даже после сжатия';
-          else next = { kind, blob, type: 'application/gzip', ext: 'html.gz', name: file.name.slice(0, 100), size: file.size };
+          const blob = await gzipBlob(file);
+          if (blob.size > BUCKET_MAX[bucket]) err = 'Файл слишком большой даже после сжатия';
+          else next = { kind, blob, type: 'application/gzip', ext: 'html.gz', bucket, name: file.name.slice(0, 100), size: file.size };
         }
       }
     } catch (e2) {
@@ -1027,8 +1068,11 @@ function openCompose() {
     // сначала файл, потом публикация со ссылкой на него (база проверит, что файл на месте)
     let media = {};
     if (att) {
-      const path = `${state.me.id}/${uuid()}.${att.ext}`;
-      const { error: upErr } = await sb.storage.from('media').upload(path, att.blob, { contentType: att.type, cacheControl: '31536000', upsert: false });
+      const bucket = att.bucket || 'media';
+      const name = `${state.me.id}/${uuid()}.${att.ext}`;
+      const path = bucket === 'media' ? name : `${bucket}/${name}`;
+      if (att.blob.size > MB) toast(`Загружаем ${fmtSize(att.blob.size)}…`);
+      const { error: upErr } = await sb.storage.from(bucket).upload(name, att.blob, { contentType: att.type, cacheControl: '31536000', upsert: false });
       if (upErr) { fail(uploadErr(upErr)); return; }
       media = att.kind === 'photo'
         ? { media_type: 'photo', media_path: path, media_w: att.w, media_h: att.h }
@@ -1037,7 +1081,7 @@ function openCompose() {
     const { data: row, error } = await sb.from('posts').insert({ author_id: state.me.id, body, ...media })
       .select('id,body,created_at' + (att ? MEDIA_COLS : '')).single();
     if (error) {
-      if (media.media_path) sb.storage.from('media').remove([media.media_path]); // публикации нет — файл не нужен
+      if (media.media_path) removeMedia(media.media_path); // публикации нет — файл не нужен
       fail(errText(error, 'Не получилось опубликовать'));
       return;
     }
@@ -1653,6 +1697,10 @@ const SHEETS_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="tru
 const LOAD_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><rect x="5" y="8" width="20" height="3" rx="1.5"/><rect x="5" y="14" width="20" height="10" rx="3" opacity=".55"/></svg>';
 const LOCK_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M15 4.5a6 6 0 0 0-6 6V13h-.6A2.4 2.4 0 0 0 6 15.4v8.2A2.4 2.4 0 0 0 8.4 26h13.2a2.4 2.4 0 0 0 2.4-2.4v-8.2a2.4 2.4 0 0 0-2.4-2.4H21v-2.5a6 6 0 0 0-6-6Zm-3.6 6a3.6 3.6 0 0 1 7.2 0V13h-7.2v-2.5Z"/></svg>';
 const RELEASES = [
+  { version: '1.2.2 beta', items: [
+    { ic: icon('file'), color: '#0088FF', title: 'HTML-страницы побольше',
+      text: 'К публикации можно прикрепить HTML-файл до 5 МБ, а аккаунтам с галочкой — до 25 МБ. Файл сжимается перед отправкой, а большая страница открывается с индикатором загрузки.' },
+  ] },
   { version: '1.2.1 beta', items: [
     { ic: icon('image'), color: '#34C759', title: 'Фото в публикациях',
       text: 'Прикрепите к публикации фото — скрепка в окне «Новая публикация». Фото сжимается прямо на устройстве, поэтому загружается быстро даже с плохим интернетом.' },

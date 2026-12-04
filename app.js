@@ -16,12 +16,19 @@ const LOGIN_SUBTITLE = loginSubtitle.textContent;
 // обрывается и человек видит ошибку, а не бесконечно нажатую кнопку.
 // Таймер не сбрасываем: после полного ответа abort уже ничего не делает.
 const API_TIMEOUT = 20000;
+const bodySize = (b) => {
+  if (b instanceof Blob) return b.size;
+  let n = 0;
+  if (b instanceof FormData) for (const v of b.values()) if (v instanceof Blob) n += v.size;
+  return n;
+};
 const fetchT = (url, opts = {}) => {
   const c = new AbortController();
   const s = opts.signal;
   if (s) { if (s.aborted) c.abort(); else s.addEventListener('abort', () => c.abort(), { once: true }); }
-  // загрузке файла на медленном интернете нужно больше времени
-  setTimeout(() => c.abort(), opts.body instanceof FormData || opts.body instanceof Blob ? 120000 : API_TIMEOUT);
+  // загрузке файла нужно больше времени: не меньше 2 минут, для больших — исходя из скорости от 20 КБ/с
+  const size = bodySize(opts.body);
+  setTimeout(() => c.abort(), size ? Math.max(120000, size / 20) : API_TIMEOUT);
   return fetch(url, { ...opts, signal: c.signal });
 };
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { global: { fetch: fetchT } });
