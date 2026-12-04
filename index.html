@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <!-- что странице разрешено загружать: только свои файлы, Supabase и нужные файлы с jsDelivr -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.jsdelivr.net/npm/emoji-datasource-apple@15.1.2/; font-src 'self'; connect-src 'self' https://nqedxyqdxjrdwynnczji.supabase.co wss://nqedxyqdxjrdwynnczji.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+  <!-- что странице разрешено загружать: только свои файлы, Supabase и картинки эмодзи с jsDelivr -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.jsdelivr.net/npm/emoji-datasource-apple@15.1.2/; font-src 'self'; connect-src 'self' https://nqedxyqdxjrdwynnczji.supabase.co wss://nqedxyqdxjrdwynnczji.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>связь</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -167,10 +167,10 @@
     <div class="toast" id="toast" role="status"></div>
   </div>
 
-  <!-- версия закреплена, браузер сверяет хеш файла: подменённую библиотеку не запустит -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
-    integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"
-    crossorigin="anonymous"></script>
+  <!-- supabase-js 2.120.0 лежит у нас (vendor/): jsDelivr в России идёт через Cloudflare и у части провайдеров не грузится.
+       Браузер сверяет хеш файла: подменённую библиотеку не запустит -->
+  <script src="vendor/supabase.js"
+    integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"></script>
   <script src="config.js"></script>
   <script src="icons.js"></script>
   <script src="icons-tg.js"></script>

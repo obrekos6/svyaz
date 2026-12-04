@@ -12,15 +12,29 @@ const loginBtn = document.getElementById('login-btn');
 const loginSubtitle = document.getElementById('login-subtitle');
 const LOGIN_SUBTITLE = loginSubtitle.textContent;
 
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// Запросы к серверу не висят вечно: если провайдер «душит» соединение, через 20 с запрос
+// обрывается и человек видит ошибку, а не бесконечно нажатую кнопку.
+// Таймер не сбрасываем: после полного ответа abort уже ничего не делает.
+const API_TIMEOUT = 20000;
+const fetchT = (url, opts = {}) => {
+  const c = new AbortController();
+  const s = opts.signal;
+  if (s) { if (s.aborted) c.abort(); else s.addEventListener('abort', () => c.abort(), { once: true }); }
+  setTimeout(() => c.abort(), API_TIMEOUT);
+  return fetch(url, { ...opts, signal: c.signal });
+};
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { global: { fetch: fetchT } });
 let currentEmail = '';
 
 // понятные сообщения вместо английских ошибок Supabase
 const humanError = (err) => {
   const m = (err && err.message) || '';
   if (/rate limit|too many|security purposes/i.test(m)) return 'Слишком много попыток. Подождите минуту';
+  if (/abort/i.test(m)) return 'Сервер не отвечает. Попробуйте другой интернет';
   if (/expired|invalid/i.test(m)) return 'Неверный или устаревший код';
-  if (/fetch|network/i.test(m)) return 'Нет соединения с сервером';
+  // «Failed to fetch» (Chrome), «Load failed» (Safari), «NetworkError» (Firefox)
+  if (/fetch|network|load failed/i.test(m) || (err && err.status === 0)) return 'Нет связи с сервером. Попробуйте другой интернет';
+  if (/not authorized|sending|smtp/i.test(m)) return 'Не удалось отправить письмо. Попробуйте позже';
   return 'Что-то пошло не так. Попробуйте ещё раз';
 };
 
@@ -111,6 +125,7 @@ form.addEventListener('submit', async (e) => {
   loginBtn.disabled = false;
 
   if (error) {
+    console.warn('вход:', error);
     showLoginError(humanError(error));
     triggerShake();
     return;

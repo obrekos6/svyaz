@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="robots" content="noindex">
+  <!-- проверка соединения: только свои файлы, Supabase и jsDelivr (для сравнения) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self' https://nqedxyqdxjrdwynnczji.supabase.co wss://nqedxyqdxjrdwynnczji.supabase.co https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>связь — проверка соединения</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <style>
+    @font-face { font-family: 'SvyazFont'; src: url('fonts/SvyazFont-Display-Regular.otf') format('opentype'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: 'SvyazFont'; src: url('fonts/SvyazFont-Display-Medium.otf') format('opentype'); font-weight: 500; font-display: swap; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; background: #F2F2F7; color: #000;
+      font: 400 16px/1.35 'SvyazFont', -apple-system, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+      padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+    }
+    main { max-width: 480px; margin: 0 auto; }
+    h1 { font-weight: 500; font-size: 28px; margin: 8px 4px 4px; }
+    .sub { color: rgba(60, 60, 67, .6); margin: 0 4px 20px; font-size: 15px; }
+    .card { background: #fff; border-radius: 20px; overflow: hidden; }
+    .row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; position: relative; }
+    .row + .row::before { content: ''; position: absolute; top: 0; left: 60px; right: 0; height: 1px; background: #E6E6E6; transform: scaleY(.5); }
+    .st { flex: 0 0 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #E5E5EA; color: #8E8E93; font-weight: 500; font-size: 16px; }
+    .ok .st { background: #34C759; color: #fff; }
+    .bad .st { background: #FF383C; color: #fff; }
+    .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .tx b { font-weight: 500; }
+    .tx span { color: rgba(60, 60, 67, .6); font-size: 14px; }
+    .bad .tx span { color: #FF383C; }
+    .ms { color: rgba(60, 60, 67, .6); font-size: 14px; white-space: nowrap; }
+    .sum { margin: 16px 4px; font-size: 15px; min-height: 40px; }
+    .sum.is-bad { color: #FF383C; }
+    .meta { color: rgba(60, 60, 67, .6); font-size: 13px; margin: 0 4px 16px; word-break: break-word; }
+    button {
+      display: block; width: 100%; height: 50px; border: 0; border-radius: 999px;
+      background: #0088FF; color: #fff; font: 500 17px 'SvyazFont', -apple-system, system-ui, sans-serif; cursor: pointer;
+    }
+    button:disabled { opacity: .5; }
+    a { color: #0088FF; text-decoration: none; display: block; text-align: center; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Проверка соединения</h1>
+    <p class="sub">Если связь не открывается или не пускает войти — сделайте скриншот этой страницы и отправьте его.</p>
+    <div class="card" id="rows"></div>
+    <p class="sum" id="sum">Проверяем…</p>
+    <p class="meta" id="meta"></p>
+    <button type="button" id="again" disabled>Проверить ещё раз</button>
+    <a href="./">Вернуться в связь</a>
+  </main>
+  <script src="config.js"></script>
+  <script src="check.js"></script>
+</body>
+</html>
