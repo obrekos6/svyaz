@@ -38,7 +38,7 @@ $$('.logo').forEach((el) => { el.innerHTML = `<span class="logo-ic">${LOGO_SVG}<
 
 // ---------- цвет оформления (как выбор темы в Telegram): 12 цветов кита ----------
 // версия сайта: показывается в настройках
-const VERSION = 'v1.2.2 beta';
+const VERSION = 'v1.2.3 beta';
 
 const ACCENTS = [
   ['Синий', '#0088FF'], ['Голубой', '#00C0E8'], ['Бирюзовый', '#00C3D0'], ['Мятный', '#00C8B3'],
@@ -141,7 +141,26 @@ const empty = (title, text) => `<div class="empty"><b>${esc(title)}</b><span>${e
 // =====================================================================
 async function startApp(user) {
   state.email = user.email;
+  // уже открывали связь на этом устройстве — показываем сразу из памяти, свежее подгружаем следом
+  const saved = readCache(user.id);
+  if (saved?.me?.id === user.id && saved.me.username && saved.flags?.social !== false) {
+    state.me = saved.me;
+    state.media = !!saved.flags?.media;
+    state.blocked = new Set(saved.blocked || []);
+    restoreCache(saved);
+    cacheProfiles([saved.me]);
+    showApp();
+    refreshMe(user.id);
+    return;
+  }
   let [{ data: me, error }] = await Promise.all([sb.from('profiles').select(PCOLS).eq('id', user.id).maybeSingle(), loadBlocks(), probeMedia()]);
+  if (error && !error.code) {
+    // сервер не ответил — пробуем снова; экран входа не показываем: человек уже вошёл
+    document.documentElement.classList.add('boot-retry');
+    setTimeout(() => startApp(user), 3000);
+    return;
+  }
+  document.documentElement.classList.remove('boot-retry');
   if (error?.code === '42703') {
     // в базе ещё нет галочки (не выполнен 004_admin.sql) — работаем без неё
     PCOLS = PCOLS.replace(',verified', '');
@@ -158,6 +177,22 @@ async function startApp(user) {
   checkAdmin();
   if (!me?.username) { openSetup(); return; }
   showApp();
+}
+
+// после быстрого запуска из памяти: свежий профиль, блокировки, возможности базы
+async function refreshMe(id) {
+  let [{ data: me, error }] = await Promise.all([sb.from('profiles').select(PCOLS).eq('id', id).maybeSingle(), loadBlocks(), probeMedia()]);
+  if (error?.code === '42703') {
+    PCOLS = PCOLS.replace(',verified', '');
+    FCOLS = FCOLS.replace(',verified', '');
+    ({ data: me } = await sb.from('profiles').select(PCOLS).eq('id', id).maybeSingle());
+  }
+  checkAdmin();
+  if (!me) return; // нет связи — остаёмся на сохранённом
+  state.me = me;
+  cacheProfiles([me]);
+  renderSideMe();
+  persist();
 }
 
 // админ ли я — решает база (таблица admins); сайт только показывает или прячет пункт в настройках
@@ -321,6 +356,7 @@ function saveCache() {
     grid: [...cache.grid].slice(-20), stats: [...cache.stats].slice(-50), comments: [...cache.comments].slice(-30),
     profiles: [...state.profiles.values()].slice(-300),
     chats: state.chats || null,
+    me: state.me, blocked: [...state.blocked], flags: { social: state.social, media: state.media },
     msgs: [...cache.msgs].slice(-30).map(([k, v]) => [k, { list: v.list.slice(-100), complete: !!v.complete && v.list.length <= 100, syncedTo: v.syncedTo }]),
   };
   const key = STORE_PREFIX + state.me.id;
@@ -328,9 +364,11 @@ function saveCache() {
     try { data.msgs = []; data.comments = []; localStorage.setItem(key, JSON.stringify(data)); } catch { /* память браузера заполнена — не сохраняем */ }
   }
 }
-function restoreCache() {
+function readCache(id) {
+  try { return JSON.parse(localStorage.getItem(STORE_PREFIX + id) || 'null'); } catch { return null; }
+}
+function restoreCache(d = readCache(state.me.id)) {
   try {
-    const d = JSON.parse(localStorage.getItem(STORE_PREFIX + state.me.id) || 'null');
     if (!d) return;
     cache.time = d.time || {};
     cache.feed = d.feed || {};
@@ -349,6 +387,10 @@ function clearCache() {
 }
 // ушли со вкладки или закрыли — сохраняем сразу
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveCache(); });
+// вход больше не действует (вышли на другом устройстве, вход отозван) — стираем память и на экран входа
+sb.auth.onAuthStateChange((event) => {
+  if (event === 'SIGNED_OUT' && !persistOff) { persistOff = true; clearCache(); location.reload(); }
+});
 window.addEventListener('pagehide', saveCache);
 const appear = (el) => { if (!el) return; el.classList.remove('appear'); void el.offsetWidth; el.classList.add('appear'); };
 
@@ -398,8 +440,9 @@ async function loadBlocks() {
 // выполнен ли в базе 006_media.sql; limit(0) — в ответе ни одной строки, только «да/нет»
 async function probeMedia() {
   const { error } = await sb.from('posts').select('media_path').limit(0);
-  state.media = !error;
-  if (error?.code === '42703') FCOLS = FCOLS.replace(MEDIA_COLS, '');
+  if (!error) state.media = true;
+  else if (error.code === '42703') { state.media = false; FCOLS = FCOLS.replace(MEDIA_COLS, ''); }
+  // нет связи — оставляем как было
 }
 
 async function loadFollowing() {
@@ -1697,6 +1740,10 @@ const SHEETS_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="tru
 const LOAD_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><rect x="5" y="8" width="20" height="3" rx="1.5"/><rect x="5" y="14" width="20" height="10" rx="3" opacity=".55"/></svg>';
 const LOCK_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M15 4.5a6 6 0 0 0-6 6V13h-.6A2.4 2.4 0 0 0 6 15.4v8.2A2.4 2.4 0 0 0 8.4 26h13.2a2.4 2.4 0 0 0 2.4-2.4v-8.2a2.4 2.4 0 0 0-2.4-2.4H21v-2.5a6 6 0 0 0-6-6Zm-3.6 6a3.6 3.6 0 0 1 7.2 0V13h-7.2v-2.5Z"/></svg>';
 const RELEASES = [
+  { version: '1.2.3 beta', items: [
+    { ic: icon('feed'), color: '#34C759', title: 'Быстрый запуск',
+      text: 'После обновления страницы связь открывается сразу, без экрана входа: лента и чаты видны из памяти устройства, а свежее подгружается следом.' },
+  ] },
   { version: '1.2.2 beta', items: [
     { ic: icon('file'), color: '#0088FF', title: 'HTML-страницы побольше',
       text: 'К публикации можно прикрепить HTML-файл до 5 МБ, а аккаунтам с галочкой — до 25 МБ. Файл сжимается перед отправкой, а большая страница открывается с индикатором загрузки.' },

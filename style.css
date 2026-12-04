@@ -222,6 +222,33 @@ body {
    Раскладка никогда не меняется — двигаются только opacity/transform,
    поэтому переход не прыгает, как ни жми.
    ============================================= */
+/* уже вошёл: пока приложение открывается, вместо экрана входа — кружок загрузки */
+.signed-in .auth { display: none; }
+.signed-in body:not(.in-app)::after {
+  content: '';
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border: 3px solid rgba(0, 136, 255, 0.2);
+  border-top-color: #0088FF;
+  border-radius: 50%;
+  animation: bootSpin 0.8s linear infinite;
+}
+.signed-in.boot-retry body:not(.in-app)::before {
+  content: 'Нет связи с сервером. Пробуем ещё раз…';
+  position: fixed;
+  top: calc(50% + 32px);
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 15px;
+  color: var(--text-secondary, #8E8E93);
+}
+@keyframes bootSpin { to { transform: rotate(360deg); } }
+
 .auth {
   display: grid;
   min-height: 100vh;

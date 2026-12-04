@@ -176,6 +176,7 @@ const setupScreen = document.getElementById('setup-screen');
 const screens = [loginScreen, codeScreen, setupScreen];
 
 const showScreen = (show, back = false) => {
+  document.documentElement.classList.remove('signed-in'); // экран входа или анкеты — показываем
   if (show.classList.contains('is-shown')) return;
   if (document.activeElement) document.activeElement.blur();
 
@@ -251,11 +252,24 @@ const submitCode = async (code) => {
   startApp(u.user);
 };
 
-// уже вошёл раньше — сразу в приложение (startApp — в main.js)
+// сохранённый вход из памяти браузера — читаем сами, без запроса к серверу
+const savedUser = () => {
+  try {
+    const s = JSON.parse(localStorage.getItem(sb.auth.storageKey) || 'null');
+    return s?.user?.id ? s.user : null;
+  } catch { return null; }
+};
+
+// уже вошёл раньше — сразу в приложение (startApp — в main.js), не дожидаясь сервера:
+// если вход устарел, Supabase обновит его сам при первом запросе, а если вход отозван —
+// придёт SIGNED_OUT, и main.js вернёт на экран входа.
 // ждём DOMContentLoaded: к этому моменту main.js уже выполнен
 document.addEventListener('DOMContentLoaded', async () => {
+  const user = savedUser();
+  if (user) { startApp(user); return; }
   const { data } = await sb.auth.getSession();
   if (data.session?.user) startApp(data.session.user);
+  else document.documentElement.classList.remove('signed-in');
 });
 
 // зажатая клавиша: автоповтор игнорируем, одна цифра на одно нажатие
