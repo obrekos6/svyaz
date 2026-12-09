@@ -30,7 +30,8 @@
 :root[data-theme="dark"] .auth-subtitle:not(.is-error) { color: rgba(235, 235, 245, 0.6); }
 
 /* ---------- карточки на чёрном фоне ---------- */
-:root[data-theme="dark"] .post,
+:root[data-theme="dark"] .feed-list,
+:root[data-theme="dark"] .side-comments,
 :root[data-theme="dark"] .skeleton,
 :root[data-theme="dark"] .search-results,
 :root[data-theme="dark"] .set-group { background: var(--card); }
@@ -41,8 +42,7 @@
 :root[data-theme="dark"] .rp .ripple { background: rgba(255, 255, 255, 0.07); }
 :root[data-theme="dark"] .btn:hover { background: rgba(120, 120, 128, 0.46); }
 :root[data-theme="dark"] .btn.is-accent:hover { background: var(--blue); filter: brightness(1.12); }
-:root[data-theme="dark"] .chip-like.is-on { background: rgba(255, 69, 58, 0.18); }
-:root[data-theme="dark"] .chip-repost.is-on { background: rgba(48, 209, 88, 0.18); color: #30D158; }
+:root[data-theme="dark"] .chip-repost.is-on { color: #30D158; }
 
 /* нижнее меню — «стекло» */
 :root[data-theme="dark"] .bottomnav { background: rgba(18, 18, 18, 0.88); }
@@ -73,7 +73,7 @@
 :root[data-theme="dark"] .sheet { background: #1C1C1E; box-shadow: 0 0 40px rgba(0, 0, 0, 0.5); }
 :root[data-theme="dark"] .sheet.is-grouped { background: #1C1C1E; }
 :root[data-theme="dark"] .sheet.is-grouped .kset-group { background: var(--card-2); }
-:root[data-theme="dark"] .sheet .post,
+:root[data-theme="dark"] .sheet .feed-list,
 :root[data-theme="dark"] .sheet .set-group { background: var(--card-2); }
 :root[data-theme="dark"] .sheet-grip { background: #5A5A5F; }
 :root[data-theme="dark"] .sb-title { color: #FFFFFF; }

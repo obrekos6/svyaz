@@ -38,7 +38,7 @@ $$('.logo').forEach((el) => { el.innerHTML = `<span class="logo-ic">${LOGO_SVG}<
 
 // ---------- цвет оформления (как выбор темы в Telegram): 12 цветов кита ----------
 // версия сайта: показывается в настройках
-const VERSION = 'v1.2.6 beta';
+const VERSION = 'v1.2.7 beta';
 
 const ACCENTS = [
   ['Синий', '#0088FF'], ['Голубой', '#00C0E8'], ['Бирюзовый', '#00C3D0'], ['Мятный', '#00C8B3'],
@@ -111,6 +111,8 @@ const plural = (n, one, few, many) => {
   if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
   return many;
 };
+// счётчики под публикацией — не длиннее 4 знаков: 999, 1240, 31K, 300K, 1,5M, 10M
+const short = (n) => n < 1e4 ? String(n) : n < 1e6 ? Math.floor(n / 1e3) + 'K' : n < 1e7 ? (Math.floor(n / 1e5) / 10).toFixed(1).replace('.', ',').replace(',0', '') + 'M' : Math.floor(n / 1e6) + 'M';
 const compact = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + ' млн' : n >= 1e4 ? Math.floor(n / 1e3) + ' тыс.' : String(n));
 
 // статичные иконки
@@ -404,6 +406,14 @@ function clearCache() {
 }
 // файлы (фото, страницы, эмодзи, шрифты) хранит sw.js; работает на https и localhost
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+// просим браузер не стирать сохранённое самому, когда на устройстве не хватает места
+// (в Firefox такой запрос вылезает окном с вопросом — там не просим)
+setTimeout(() => {
+  try {
+    if (/firefox/i.test(navigator.userAgent) || !navigator.storage?.persist) return;
+    navigator.storage.persisted().then((ok) => { if (!ok) navigator.storage.persist(); }).catch(() => {});
+  } catch { /* не поддерживается — ничего страшного */ }
+}, 4000);
 // ушли со вкладки или закрыли — сохраняем сразу
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveCache(); });
 // вход больше не действует (вышли на другом устройстве, вход отозван) — стираем память и на экран входа
@@ -540,6 +550,37 @@ function mixFeed(rows, prev) {
   cache.seen = [...new Set([...cache.seen, ...out.map((p) => p.id)])].slice(-500);
   return out;
 }
+// ---------- подгрузка при прокрутке: за раз по 30, следующая — когда до конца остаётся ~800 px ----------
+const FEED_PAGE = 30;
+function feedPage(mode, offset) {
+  if (mode === 'rec') return sb.rpc('recommended_feed', { p_limit: FEED_PAGE, p_offset: offset }).select(FCOLS);
+  let q = sb.from('post_feed').select(FCOLS);
+  if (mode !== 'new') q = q.in('author_id', [...state.following]);
+  return q.order('created_at', { ascending: false }).range(offset, offset + FEED_PAGE - 1);
+}
+// box — список карточек; count — сколько уже показано; load(offset) → { data, error }; stale() — список уже другой
+function moreOnScroll(box, count, load, stale) {
+  box.querySelector(':scope > .more')?.remove();
+  if (count < FEED_PAGE) return; // вся выдача уместилась в первую страницу
+  const end = h('<div class="more" aria-hidden="true"><i></i></div>');
+  box.appendChild(end);
+  const seen = new Set($$('.post', box).map((c) => String(c.dataset.id)));
+  let offset = count, busy = false;
+  const io = new IntersectionObserver(async (es) => {
+    if (busy || !es.some((e) => e.isIntersecting)) return;
+    busy = true;
+    const { data, error } = await load(offset);
+    if (stale() || !end.isConnected) { io.disconnect(); return; }
+    if (error) { setTimeout(() => { busy = false; io.unobserve(end); io.observe(end); }, 3000); return; } // нет связи — попробуем ещё раз
+    const rows = data || [];
+    offset += rows.length;
+    rows.filter((r) => !seen.has(String(r.id))).forEach((r) => { seen.add(String(r.id)); box.insertBefore(postCard(r), end); });
+    if (rows.length < FEED_PAGE) { io.disconnect(); end.remove(); return; }
+    busy = false; io.unobserve(end); io.observe(end); // сразу проверить, не пора ли грузить следующую
+  }, { root: box.closest('.page, .overlay-body'), rootMargin: '800px 0px' });
+  io.observe(end);
+}
+
 function renderFeed(list, mode, rows) {
   if (!rows.length) {
     list.innerHTML = mode === 'follow'
@@ -549,30 +590,35 @@ function renderFeed(list, mode, rows) {
   }
   list.innerHTML = '';
   rows.forEach((p) => list.appendChild(postCard(p)));
+  const token = feedToken;
+  moreOnScroll(list, rows.length, (o) => feedPage(mode, o), () => token !== feedToken || mode !== state.feedMode);
 }
 
 // ---------- публикация: карточка с реакциями-капсулами ----------
 function postCard(p) {
   const el = h(`
     <article class="post" data-id="${p.id}">
-      <header class="post-head">
-        <button type="button" class="post-author" data-user="${p.author_id}">${avatar(p, 42)}</button>
-        <div class="post-who">
-          <button type="button" class="post-author post-name" data-user="${p.author_id}"></button>
-          <span class="post-meta"><span class="post-user"></span><span class="dot">·</span><time datetime="${p.created_at}" title="${fullDate(p.created_at)}">${timeAgo(p.created_at)}</time></span>
-        </div>
-        <button type="button" class="icon-btn post-more rp" aria-label="Ещё">${icon('more')}</button>
-      </header>
-      <div class="post-body"></div>
-      ${mediaHTML(p)}
-      <footer class="post-foot">
-        <button type="button" class="chip chip-like rp ${p.liked ? 'is-on' : ''}" aria-label="Нравится">
-          <span class="chip-ic"><span class="is-line">${icon('heart')}</span><span class="is-fill">${icon('heartFill')}</span></span><span class="chip-n n-likes"></span>
-        </button>
-        <button type="button" class="chip chip-comment rp" aria-label="Комментарии"><span class="chip-ic">${icon('comment')}</span><span class="chip-n n-comments"></span></button>
-        ${p.reposts === undefined ? '' : `<button type="button" class="chip chip-repost rp ${p.reposted ? 'is-on' : ''}" aria-label="Репосты" ${p.author_id === state.me.id ? 'disabled' : ''}><span class="chip-ic">${icon('repost')}</span><span class="chip-n n-reposts"></span></button>`}
-        <button type="button" class="chip chip-share rp" aria-label="Поделиться"><span class="chip-ic">${icon('share')}</span></button>
-      </footer>
+      <button type="button" class="post-author post-ava" data-user="${p.author_id}" aria-label="Профиль">${avatar(p, 42)}</button>
+      <div class="post-main">
+        <header class="post-head">
+          <div class="post-who">
+            <button type="button" class="post-author post-name" data-user="${p.author_id}"></button>
+            <span class="post-meta"><span class="post-user"></span><span class="dot">·</span><time datetime="${p.created_at}" title="${fullDate(p.created_at)}">${timeAgo(p.created_at)}</time></span>
+          </div>
+          <button type="button" class="icon-btn post-more rp" aria-label="Ещё">${icon('more')}</button>
+        </header>
+        ${p.media_type === 'html' ? mediaHTML(p) : ''}
+        <div class="post-body"></div>
+        ${p.media_type === 'html' ? '' : mediaHTML(p)}
+        <footer class="post-foot">
+          <button type="button" class="chip chip-like rp ${p.liked ? 'is-on' : ''}" aria-label="Нравится">
+            <span class="chip-ic"><span class="is-line">${icon('heart')}</span><span class="is-fill">${icon('heartFill')}</span></span><span class="chip-n n-likes"></span>
+          </button>
+          <button type="button" class="chip chip-comment rp" aria-label="Комментарии"><span class="chip-ic">${icon('comment')}</span><span class="chip-n n-comments"></span></button>
+          ${p.reposts === undefined ? '' : `<button type="button" class="chip chip-repost rp ${p.reposted ? 'is-on' : ''}" aria-label="Репосты" ${p.author_id === state.me.id ? 'disabled' : ''}><span class="chip-ic">${icon('repost')}</span><span class="chip-n n-reposts"></span></button>`}
+          <button type="button" class="chip chip-share rp" aria-label="Поделиться"><span class="chip-ic">${icon('share')}</span></button>
+        </footer>
+      </div>
     </article>`);
   el.querySelector('.post-name').textContent = p.name || p.username;
   el.querySelector('.post-name').insertAdjacentHTML('beforeend', vbadge(p));
@@ -604,8 +650,7 @@ function mediaHTML(p) {
   }
   if (p.media_type === 'html') {
     return `<button type="button" class="post-file rp" aria-label="Открыть страницу"><span class="pf-ic">${icon('file')}</span>` +
-      `<span class="pf-main"><b></b><span class="pf-sub">HTML-страница${p.media_size ? ' · ' + fmtSize(p.media_size) : ''}</span></span>` +
-      `<span class="pf-open">Открыть</span></button>`;
+      `<span class="pf-main"><b></b><span class="pf-sub">${p.media_size ? fmtSize(p.media_size) : 'HTML-страница'}</span></span></button>`;
   }
   return '';
 }
@@ -799,17 +844,17 @@ const uploadErr = (error) => {
 };
 function renderCounts(el) {
   const p = el._post;
-  el.querySelector('.n-likes').textContent = p.likes ? compact(p.likes) : '';
-  el.querySelector('.n-comments').textContent = p.comments ? compact(p.comments) : '';
+  el.querySelector('.n-likes').textContent = p.likes ? short(p.likes) : '';
+  el.querySelector('.n-comments').textContent = p.comments ? short(p.comments) : '';
   const r = el.querySelector('.n-reposts');
-  if (r) r.textContent = p.reposts ? compact(p.reposts) : '';
+  if (r) r.textContent = p.reposts ? short(p.reposts) : '';
 }
 
 document.addEventListener('click', (e) => {
   const card = e.target.closest('.post');
   if (!card?._post) return;
   const p = card._post;
-  if (e.target.closest('.post-author')) { openUser(p.author_id, card.querySelector('.post-head .post-author')); return; }
+  if (e.target.closest('.post-author')) { openUser(p.author_id, card.querySelector('.post-ava')); return; }
   if (e.target.closest('.post-photo')) { openPhoto(p); return; }
   if (e.target.closest('.post-file')) { openHtml(p); return; }
   if (e.target.closest('.chip-like')) { toggleLike(p); return; }
@@ -1255,8 +1300,32 @@ function openCompose() {
 // ---------- комментарии: виденные — сразу из памяти, из сети — не чаще раза в минуту.
 // Ответы — одним уровнем под комментарием (как в Instagram). Удалить может автор комментария,
 // автор публикации и админ.
+// на широком ПК (справа есть колонка рекомендаций) комментарии открываются в ней, а не окном по центру;
+// на телефоне, в профиле и поверх открытых окон — шторка/окно, как раньше
+const sideFree = () => {
+  const box = $('#suggest');
+  return !!box && box.offsetParent !== null && $('.page[data-page="feed"]').classList.contains('is-shown')
+    && !sheets().length && !$('#user-view').classList.contains('is-open') && !$('#chat-view').classList.contains('is-open');
+};
+// карточка комментариев стоит от левого края колонки рекомендаций до правого края страницы
+function placeSide() {
+  const box = $('#suggest'), pg = $('.page[data-page="feed"]');
+  box.style.setProperty('--side-left', box.getBoundingClientRect().left + 'px');
+  box.style.setProperty('--side-right', (window.innerWidth - pg.getBoundingClientRect().right + (pg.offsetWidth - pg.clientWidth) + 16) + 'px');
+}
+window.addEventListener('resize', () => { if ($('#suggest').classList.contains('is-comments')) placeSide(); });
+function closeSide() {
+  const box = $('#suggest');
+  if (!box.classList.contains('is-comments')) return false;
+  box.classList.remove('is-comments');
+  box.innerHTML = '';
+  loadSuggest();
+  return true;
+}
+$('#suggest').addEventListener('click', (e) => { if (e.target.closest('.side-comments [data-close]')) closeSide(); });
 async function openPost(p) {
-  openSheet(`
+  const side = sideFree();
+  const html = `
     ${sheetBar('Комментарии')}
     <div class="comments" id="comments">
       <div class="comment is-caption">${avatar(p, 32)}<div><b></b> <span class="c-text"></span><div class="muted">${timeAgo(p.created_at)}</div></div></div>
@@ -1267,7 +1336,16 @@ async function openPost(p) {
       ${avatar(state.me, 32)}
       <input id="comment-input" maxlength="1000" placeholder="Комментарий" autocomplete="off">
       <button type="submit" class="text-btn" id="comment-send" disabled>Опубликовать</button>
-    </form>`);
+    </form>`;
+  if (side) {
+    const box = $('#suggest');
+    placeSide();
+    box.classList.add('is-comments');
+    box.innerHTML = `<div class="side-comments">${html}</div>`;
+  } else {
+    closeSide();
+    openSheet(html);
+  }
   $('#comments .is-caption b').textContent = p.username;
   $('#comments .is-caption b').insertAdjacentHTML('beforeend', vbadge(p));
   $('#comments .is-caption .c-text').innerHTML = p.body ? postText(p.body)
@@ -1382,7 +1460,6 @@ async function openPost(p) {
   if (cached && same(cached, data)) { persist(); return; }
   cache.comments.set(p.id, data || []);
   render(data || []);
-  if (!cached) appear(rowsBox);
   persist();
 }
 
@@ -1435,6 +1512,7 @@ $('#sheet-wrap').addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (!$('#sheet-wrap').hidden) closeSheet();
+  else if (closeSide()) return;
   else if ($('#chat-view').classList.contains('is-open')) closeChat();
   else if ($('#user-view').classList.contains('is-open')) backFromUser();
 });
@@ -1521,6 +1599,11 @@ function renderGrid(box, authorId, rows, kind = 'posts') {
   }
   box.innerHTML = '';
   rows.forEach((p) => box.appendChild(postCard(p)));
+  if (kind === 'posts') {
+    moreOnScroll(box, rows.length,
+      (o) => sb.from('post_feed').select(FCOLS).eq('author_id', authorId).order('created_at', { ascending: false }).range(o, o + FEED_PAGE - 1),
+      () => !box.isConnected || box.dataset.kind !== 'posts' || box.dataset.author !== String(authorId));
+  }
 }
 
 // вкладки профиля и счётчики «подписчики / подписки»
@@ -1936,89 +2019,94 @@ const SHEETS_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="tru
 const LOAD_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><rect x="5" y="8" width="20" height="3" rx="1.5"/><rect x="5" y="14" width="20" height="10" rx="3" opacity=".55"/></svg>';
 const LOCK_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M15 4.5a6 6 0 0 0-6 6V13h-.6A2.4 2.4 0 0 0 6 15.4v8.2A2.4 2.4 0 0 0 8.4 26h13.2a2.4 2.4 0 0 0 2.4-2.4v-8.2a2.4 2.4 0 0 0-2.4-2.4H21v-2.5a6 6 0 0 0-6-6Zm-3.6 6a3.6 3.6 0 0 1 7.2 0V13h-7.2v-2.5Z"/></svg>';
 const RELEASES = [
+  { version: '1.2.7 beta', items: [
+    { ic: icon('palette'), big: true, color: '#5856D6', title: 'Новый интерфейс',
+      text: 'Переработаны переписка, публикации, комментарии и переходы.' },
+    { ic: icon('feed'), color: '#34C759', title: 'Лента и память',
+      text: 'Публикации подгружаются при прокрутке, а шрифты, эмодзи и фото дольше хранятся на устройстве.' },
+  ] },
   { version: '1.2.6 beta', items: [
     { ic: icon('file'), color: '#0088FF', title: 'Игры в HTML-страницах',
-      text: 'Заработали страницы, которые берут готовые библиотеки (например, Three.js для 3D-игр) с jsDelivr, unpkg и cdnjs. Раньше они открывались пустым экраном.' },
+      text: 'Страницы с внешними библиотеками теперь открываются.' },
   ] },
   { version: '1.2.5 beta', items: [
     { ic: icon('palette'), big: true, color: '#5856D6', title: 'Тёмная тема',
-      text: 'Связь повторяет тему устройства. Выбрать самому можно в «Настройки → Оформление»: «Авто», «Светлая» или «Тёмная».' },
+      text: 'Включается в «Настройки → Оформление».' },
   ] },
   { version: '1.2.4 beta', items: [
-    { ic: icon('heartFill'), color: '#FF3B30', title: 'Эмодзи Связи',
-      text: 'Свои эмодзи в публикациях: кнопка со смайликом в окне «Новая публикация». Обычные эмодзи с клавиатуры остаются как есть.' },
+    { ic: icon('heartFill'), color: '#FF3B30', title: 'Эмодзи связи',
+      text: 'Свои эмодзи в публикациях.' },
     { ic: icon('palette'), big: true, color: '#AF52DE', title: 'Новые иконки',
-      text: 'Все значки перерисованы заново, в том числе значок связи.' },
-    { ic: icon('chats'), color: '#0088FF', title: 'Переписка и профиль',
-      text: 'Новая шапка переписки, плавный переход в профиль и меню, которое раскрывается из кнопки.' },
-    { ic: icon('feed'), color: '#34C759', title: 'Лента и память',
-      text: 'Лента обновляется сразу после подписки, а «Для Вас» и «Подписки» каждый раз идут в новом порядке. Открытые фото и страницы остаются на устройстве и не скачиваются заново.' },
+      text: 'Все значки перерисованы.' },
+    { ic: icon('chats'), color: '#0088FF', title: 'Интерфейс',
+      text: 'Новая шапка переписки, плавные переходы и меню.' },
     { ic: icon('file'), color: '#FF9500', title: 'Исправления',
-      text: 'HTML-страницы снова загружаются, а кнопка «Вы подписаны» на телефоне больше не обрезается.' },
+      text: 'HTML-страницы снова загружаются.' },
   ] },
   { version: '1.2.3 beta', items: [
     { ic: icon('feed'), color: '#34C759', title: 'Быстрый запуск',
-      text: 'После обновления страницы связь открывается сразу, без экрана входа: лента и чаты видны из памяти устройства, а свежее подгружается следом.' },
+      text: 'После обновления страницы связь открывается сразу, без входа.' },
   ] },
   { version: '1.2.2 beta', items: [
     { ic: icon('file'), color: '#0088FF', title: 'HTML-страницы побольше',
-      text: 'К публикации можно прикрепить HTML-файл до 5 МБ, а аккаунтам с галочкой — до 25 МБ. Файл сжимается перед отправкой, а большая страница открывается с индикатором загрузки.' },
+      text: 'До 5 МБ, а с галочкой — до 25 МБ.' },
   ] },
   { version: '1.2.1 beta', items: [
     { ic: icon('image'), color: '#34C759', title: 'Фото в публикациях',
-      text: 'Прикрепите к публикации фото — скрепка в окне «Новая публикация». Фото сжимается прямо на устройстве, поэтому загружается быстро даже с плохим интернетом.' },
+      text: 'Фото сжимается прямо на устройстве.' },
     { ic: icon('file'), color: '#0088FF', title: 'HTML-страницы',
-      text: 'К публикации можно прикрепить HTML-файл — игру или страничку. Она откроется прямо в связи, в защищённом окне без доступа к Вашему аккаунту.' },
+      text: 'К публикации можно прикрепить HTML-файл.' },
   ] },
   { version: '1.2.0 beta', items: [
     { ic: icon('repost'), color: '#34C759', title: 'Репосты',
-      text: 'Делитесь чужими публикациями через «⋯» — они появятся во вкладке «Репосты» в Вашем профиле. Под публикацией виден счётчик репостов.' },
+      text: 'Через «⋯»; вкладка «Репосты» в профиле.' },
     { ic: icon('reply'), color: '#0088FF', title: 'Ответы, пересылка и удаление',
-      text: 'Отвечайте на сообщения и комментарии, пересылайте сообщения в другие чаты, удаляйте свои сообщения у обоих, а чужие — у себя. На телефоне меню сообщения открывается долгим нажатием, а ответить можно свайпом влево.' },
+      text: 'Для сообщений и комментариев.' },
     { ic: icon('editFill'), color: '#FF9500', title: 'Подписчики и подписки',
-      text: 'Нажмите на счётчик подписчиков или подписок в профиле, чтобы увидеть список людей.' },
+      text: 'Списки открываются по счётчику в профиле.' },
     { ic: icon('blockFill'), color: '#FF383C', title: 'Блокировка',
-      text: 'Заблокируйте человека через «⋯» в его профиле — он не сможет Вам писать. Список заблокированных — в настройках.' },
+      text: 'Через «⋯» в профиле человека.' },
     { ic: icon('done'), color: '#0088FF', title: 'Подтверждённые аккаунты',
-      text: 'Синяя галочка рядом с именем означает, что аккаунт подтверждён.' },
+      text: 'Синяя галочка рядом с именем.' },
     { ic: LOAD_IC, color: '#5856D6', title: 'Быстрее',
-      text: 'То, что Вы уже открывали, показывается сразу — даже после перезагрузки страницы. Окна открываются плавно, как в Telegram.' },
+      text: 'То, что уже открывали, показывается сразу.' },
   ] },
   { version: '1.1.2 beta', items: [
     { ic: LOCK_IC, color: '#5856D6', title: 'Безопасность',
-      text: 'Закрыты уязвимости, найденные при проверке. Добавлена защита от спама: если отправлять публикации, комментарии или сообщения слишком часто, связь попросит немного подождать.' },
+      text: 'Закрыты уязвимости, добавлена защита от спама.' },
   ] },
   { version: '1.1.1 beta', items: [
     { ic: icon('heartFill'), color: '#FF3B30', title: 'Лайки',
-      text: 'Кнопка лайка больше не пропадает после нажатия.' },
+      text: 'Кнопка больше не пропадает после нажатия.' },
     { ic: icon('palette'), big: true, color: '#AF52DE', title: 'Иконки',
-      text: 'Кнопка настроек в профиле стоит ровно по центру, а контурная иконка чатов совпадает по форме с залитой.' },
+      text: 'Исправлено выравнивание.' },
     { ic: LOAD_IC, color: '#0088FF', title: 'Переходы',
-      text: 'Разделы, профили и переписки открываются сразу, а пока загружаются данные, вверху экрана видна полоска загрузки.' },
+      text: 'Вверху экрана видна полоска загрузки.' },
   ] },
   { version: '1.1.0 beta', items: [
     { ic: icon('palette'), big: true, color: '#AF52DE', title: 'Новые иконки',
-      text: 'Иконки во всём приложении стали аккуратнее и выполнены в едином стиле. Выбранный раздел в нижнем меню теперь выделяется заливкой.' },
+      text: 'Единый стиль по всему приложению.' },
     { ic: SHEETS_IC, color: '#FF9500', title: 'Новые шторки',
-      text: 'Окна открываются друг поверх друга: например, при изменении профиля настройки не исчезают, а уходят на задний план.' },
-    { ic: icon('chatsFill'), color: '#0088FF', title: 'Обновлённый интерфейс',
-      text: 'Новый вид списка чатов и переписки: поиск по чатам, плашки с датами, время и отметки о прочтении в каждом сообщении. Подтверждения действий появляются снизу экрана.' },
-    { ic: icon('done'), color: '#34C759', title: 'Исправления ошибок',
-      text: 'Профиль другого человека теперь полностью помещается на экране телефона. Также исправлены другие ошибки и повышена стабильность.' },
+      text: 'Окна открываются друг поверх друга.' },
+    { ic: icon('chatsFill'), color: '#0088FF', title: 'Интерфейс',
+      text: 'Новый вид чатов и переписки.' },
+    { ic: icon('done'), color: '#34C759', title: 'Исправления',
+      text: 'Исправлены ошибки.' },
   ] },
   { version: '1.0.0 beta', items: [
     { ic: icon('feedFill'), color: '#0088FF', title: 'Лента',
-      text: 'Делитесь мыслями, ставьте лайки и обсуждайте публикации в комментариях. Во вкладке «Для Вас» — рекомендации, в «Подписках» — публикации тех, на кого Вы подписаны.' },
+      text: 'Публикации, лайки и комментарии.' },
     { ic: icon('editFill'), color: '#FF9500', title: 'Профиль и подписки',
-      text: 'Расскажите о себе, выберите юзернейм и подписывайтесь на интересных людей. Найти человека можно через поиск.' },
+      text: 'Юзернейм, описание, подписки и поиск людей.' },
     { ic: icon('chatsFill'), color: '#34C759', title: 'Личные сообщения',
-      text: 'Переписывайтесь один на один — новые сообщения приходят сразу, без обновления страницы.' },
+      text: 'Новые сообщения приходят сразу.' },
     { ic: icon('mailFill'), color: '#5856D6', title: 'Вход по почте',
-      text: 'Пароль не нужен: достаточно адреса почты и кода из письма.' },
+      text: 'Без пароля: по коду из письма.' },
     { ic: icon('palette'), big: true, color: '#FF2D55', title: 'Цвет оформления',
-      text: 'Выберите один из двенадцати цветов — в него окрасятся кнопки, ссылки и значки.' },
+      text: 'Двенадцать цветов на выбор.' },
   ] },
 ];
+
 function openWhatsNew() {
   openSheet(`
     ${sheetBar('Что нового')}
@@ -2348,13 +2436,15 @@ async function openChatView(chatId, p) {
   $('#chat-more').onclick = (e) => p.id && chatMenu(p, e.currentTarget);
   const box = $('#messages');
   box.innerHTML = '';
+  // переписку, которую уже открывали, показываем сразу — как Telegram. Рисуем её ДО начала перехода:
+  // тяжёлая работа посреди движения на старом телефоне даёт рывки
+  const cached = cache.msgs.get(chatId);
+  if (cached) { renderMessages(box, cached.list, p); box.scrollTop = box.scrollHeight; }
+  void view.offsetWidth;
   view.classList.add('is-open');
   view.inert = false;
   document.body.classList.add('chat-open');
-  setTimeout(() => $('#msg-input').focus({ preventScroll: true }), 300);
-  // переписку, которую уже открывали, показываем сразу — как Telegram
-  const cached = cache.msgs.get(chatId);
-  if (cached) { renderMessages(box, cached.list, p); box.scrollTop = box.scrollHeight; }
+  setTimeout(() => $('#msg-input').focus({ preventScroll: true }), 400);
   await syncChat(chatId, p);
 }
 
@@ -2399,7 +2489,6 @@ async function syncChat(chatId, p) {
     box.innerHTML = '';
     renderMessages(box, list, p);
     box.scrollTop = box.scrollHeight;
-    appear(box);
   }
   updateTicks();
   // строка в списке чатов — по самому свежему сообщению (например, отправленному с другого устройства)
@@ -2478,12 +2567,16 @@ function addMessage(m, fresh = false) {
       <span class="msg-text"></span><span class="msg-meta"><time>${clock(at)}</time>${mine ? tick(false) : ''}</span>
     </div>`);
   el.querySelector('.msg-text').innerHTML = emojify(m.body);
+  // одни эмодзи (до трёх) — крупно и без пузыря, как в Telegram
+  if (!m.fwd_from && !m.reply_to && /^(?:\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic}|\p{Emoji_Modifier})*\s*){1,3}$/u.test(m.body)) {
+    el.classList.add('is-emoji');
+    el.classList.remove('is-tail');
+  }
   el._body = m.body;
   el._m = m;
   if (m.fwd_from) fillFwd(el.querySelector('.msg-fwd'), m.fwd_from);
   if (m.reply_to) fillQuote(el.querySelector('.msg-quote'), m.reply_to);
   if (!m.id) el.classList.add('is-pending');
-  if (fresh) el.classList.add('is-new');
   // подряд от одного человека — одна группа, «хвостик» только у последнего
   const last = box.lastElementChild;
   if (last && last.classList.contains('msg') && last.classList.contains('is-mine') === mine) {

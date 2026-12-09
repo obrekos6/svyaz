@@ -185,23 +185,30 @@ svg { display: block; }
 .feed-tab:hover { color: var(--l1); }
 .feed-tab.is-active { background: var(--fill); color: var(--l1); }
 
-/* ---------- публикация: карточка ---------- */
-.feed-list { display: flex; flex-direction: column; gap: 10px; }
-.post { background: var(--bg); border-radius: 22px; padding: 14px 16px 10px; }
-.post-head { display: flex; align-items: center; gap: 10px; }
+/* ---------- публикация: аватар слева, всё остальное колонкой справа ----------
+   посты лежат в одной карточке, между ними тонкая линия; действия без плашек — только значок и число */
+.feed-list { display: flex; flex-direction: column; background: var(--bg); border-radius: 22px; overflow: hidden; }
+.feed-list .skeleton { border-radius: 0; }
+.post { display: grid; grid-template-columns: 42px minmax(0, 1fr); column-gap: 12px; padding: 12px 14px 4px; }
+.post + .post { box-shadow: inset 0 0.5px 0 var(--sep); }
 .post-author { border: 0; background: none; padding: 0; cursor: pointer; border-radius: 50%; }
-.post-who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.post-ava { align-self: start; }
+.post-main { min-width: 0; }
+.post-head { display: flex; align-items: flex-start; gap: 4px; }
+.post-who { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 5px; line-height: 22px; }
 .post-name {
-  align-self: flex-start; border-radius: 0; max-width: 100%;
-  font-size: var(--t-body); line-height: var(--t-body-lh); font-weight: var(--w-semi); text-align: left;
+  flex: 0 1 auto; min-width: 0; border-radius: 0; max-width: 100%;
+  font-size: var(--t-body); line-height: 22px; font-weight: var(--w-semi); text-align: left;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.post-meta { font-size: var(--t-foot); line-height: var(--t-foot-lh); color: var(--l2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.post-meta .dot { margin: 0 4px; }
-.post-more { margin-right: -8px; align-self: flex-start; width: 36px; height: 36px; color: var(--l2); }
+.post-meta { flex: 0 1 auto; min-width: 46px; display: flex; align-items: baseline; font-size: var(--t-sub); line-height: 22px; color: var(--l2); white-space: nowrap; }
+.post-user { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.post-meta time { flex-shrink: 0; }
+.post-meta .dot { margin: 0 4px; flex-shrink: 0; }
+.post-more { margin: -7px -8px 0 0; flex-shrink: 0; width: 36px; height: 36px; color: var(--l2); }
 .post-more svg { width: 22px; height: 22px; }
 .post-body {
-  position: relative; margin: 10px 0 12px;
+  position: relative; margin: 1px 0 0;
   font-size: var(--t-body); line-height: var(--t-body-lh);
   white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text;
 }
@@ -212,31 +219,50 @@ svg { display: block; }
 .big-heart svg { width: 100%; height: 100%; }
 @keyframes bigHeart { 0% { transform: scale(0); opacity: 0; } 25% { transform: scale(1.15); opacity: 1; } 45% { transform: scale(0.95); } 70% { opacity: 1; } 100% { opacity: 0; } }
 
-.post-foot { display: flex; align-items: center; gap: 6px; }
+.post-foot { display: flex; align-items: center; gap: 8px; margin: 4px 0 0 -3px; }
+/* кнопки одного размера: значок 24 + число на 4 знака (300K, 31,5K, 10M); фон при наведении и нажатии — круг только вокруг значка */
 .chip {
-  display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 11px; border: 0; border-radius: 16px;
-  background: var(--fill-2); color: var(--l1); cursor: pointer; font-size: var(--t-sub); font-weight: var(--w-med);
-  transition: background 0.15s, color 0.15s;
+  position: relative; overflow: visible; display: inline-flex; align-items: center; gap: 4px;
+  width: calc(28px + 4ch); height: 36px; padding: 0; border: 0; border-radius: 0; flex-shrink: 0;
+  background: none; color: var(--l2); cursor: pointer; font-size: var(--t-sub); font-weight: var(--w-med);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
 }
-.chip:hover { background: var(--fill); }
-.chip-share { margin-left: auto; background: none; padding: 0 6px; }
-.chip-ic { width: 20px; height: 20px; display: grid; }
-.chip-ic > span { grid-area: 1 / 1; }
-.chip svg { width: 20px; height: 20px; }
-.chip-n:empty { display: none; }
+.chip .ripple { display: none; }
+.chip-ic { position: relative; width: 24px; height: 24px; flex-shrink: 0; display: grid; }
+.chip-ic::before { content: ""; position: absolute; inset: -3px; border-radius: 50%; background: transparent; transition: background 0.15s; }
+.chip-ic > * { position: relative; grid-area: 1 / 1; }
+@media (hover: hover) { .chip:hover .chip-ic::before { background: var(--fill-2); } }
+.chip:active .chip-ic::before { background: var(--fill); }
+.chip svg { width: 24px; height: 24px; }
+.chip-n { min-width: 0; overflow: hidden; text-overflow: clip; }
+.chip-share { margin-left: auto; margin-right: -3px; justify-content: flex-end; }
 .chip-like .is-fill { opacity: 0; transform: scale(0.6); transition: opacity 0.15s, transform 0.3s var(--ease); }
 .chip-like .is-line { transition: opacity 0.15s; }
-.chip-like.is-on { background: rgba(255, 56, 60, 0.1); color: var(--red); }
+.chip-like.is-on { color: var(--red); }
 .chip-like.is-on .is-fill { opacity: 1; transform: scale(1); }
 .chip-like.is-on .is-line { opacity: 0; }
 .chip-like.is-pop .chip-ic { animation: likePop 0.35s var(--ease); }
 @keyframes likePop { 40% { transform: scale(1.3); } }
+
+/* хвост списка публикаций: пока грузится следующая страница */
+.more { display: grid; place-items: center; height: 56px; flex-shrink: 0; }
+.more i { width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid var(--fill); border-top-color: var(--l3); animation: moreSpin 0.8s linear infinite; }
+@keyframes moreSpin { to { transform: rotate(360deg); } }
 
 /* рекомендации справа (широкий ПК) */
 .suggest { width: 300px; flex-shrink: 0; padding-top: 28px; display: none; }
 @media (min-width: 1300px) { .suggest { display: block; } }
 .suggest-title { font-size: var(--t-foot); font-weight: var(--w-semi); color: var(--l2); margin: 22px 0 6px; }
 .suggest-foot { font-size: 12px; color: var(--l3); margin-top: 28px; }
+/* комментарии справа (ПК): лента стоит на месте — колонка рекомендаций остаётся в потоке пустой, а карточка
+   лежит поверх неё и тянется от её левого края до правого края окна, во всю высоту */
+.side-comments {
+  position: fixed; z-index: 5; top: 20px; bottom: 16px; left: var(--side-left, 0); right: var(--side-right, 16px);
+  display: flex; flex-direction: column; min-height: 0; padding: 0 16px; background: var(--bg); border-radius: 22px; overflow: hidden;
+}
+.side-comments .sheet-bar { margin: 8px -16px 4px; }
+.side-comments .comments { min-height: 0; }
+.side-comments .composer { margin: 0 -16px; border: 0; border-top: 1px solid var(--sep); border-radius: 0; padding: 10px 16px; align-items: center; gap: 12px; }
 
 .person { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 0; border: 0; background: none; text-align: left; cursor: pointer; }
 .person-link { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; border: 0; background: none; padding: 0; cursor: pointer; text-align: left; }
@@ -439,6 +465,23 @@ button.set-row:hover { background: var(--fill-2); }
 #user-view { z-index: 46; }
 @media (min-width: 768px) { .chat-view { left: calc(var(--nav-w) + 380px); } }
 
+/* телефон: переписка открывается «как в Telegram для iPhone» — выезжает справа на весь экран, список под ней уезжает влево
+   (на ~28 %), у переписки по левому краю лежит тень. Двигаем только transform (старым телефонам так легче); назад — то же в обратную сторону */
+@media (max-width: 767px) {
+  .chat-view {
+    opacity: 1; transform: translateX(100%); box-shadow: -10px 0 30px rgba(0, 0, 0, 0.14);
+    transition: transform 0.36s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.36s;
+  }
+  .chat-view.is-open { transform: none; transition: transform 0.36s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s; }
+  .pages, .bottomnav { transition: transform 0.36s cubic-bezier(0.32, 0.72, 0, 1); }
+  body.chat-open .pages, body.chat-open .bottomnav { transform: translateX(-28%); }
+  /* «стекло» нижнего меню на время перехода не нужно: размытие под движущимся слоем тяжело для старых телефонов */
+  body.chat-open .bottomnav { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg); }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .chat-view, .chat-view.is-open, .pages, .bottomnav { transition: none; }
+}
+
 /* шапка переписки: круглые «назад» и «⋮» отдельно, между ними капсула с аватаром и именем. Размеры — из Figma,
    Telegram iOS UI Kit: высота 44, поля по краям 16, между кругом и капсулой 8, снизу 10, «стекло» с тенью
    0 8 40 / 12 %. Сообщения прокручиваются под ними */
@@ -492,7 +535,8 @@ button.set-row:hover { background: var(--fill-2); }
   .chat-view .chat-head::after { left: var(--side); }
 }
 
-.messages { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 6px 14px 12px; display: flex; flex-direction: column; gap: 6px; }
+/* поля переписки как в ките Telegram: строка сообщения — отступ 8 со своей стороны и 24 с противоположной */
+.messages { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 6px 8px 12px; display: flex; flex-direction: column; gap: 6px; }
 .messages > :first-child { margin-top: auto; }
 .chat-hello { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
 .chat-hello b { font-size: 20px; font-weight: var(--w-semi); margin-top: 10px; }
@@ -508,39 +552,54 @@ button.set-row:hover { background: var(--fill-2); }
 /* пузырь: входящие белые, свои — цвета оформления; время и галочки внутри, справа внизу;
    подряд от одного человека — одна группа, «хвостик» только у последнего */
 .msg {
-  position: relative; align-self: flex-start; max-width: min(78%, 520px);
-  padding: 6px 12px 7px; border-radius: 18px; background: var(--bg); color: var(--l1);
+  position: relative; align-self: flex-start; max-width: min(calc(100% - 24px), 560px);
+  padding: 5px 9px; border-radius: 18px; background: var(--bg); color: var(--l1); /* кит: 1 рамка + 8×4 внутри, высота от 32 */
   font-size: var(--t-body); line-height: var(--t-body-lh);
   user-select: text; -webkit-user-select: text;
 }
 /* выезжает только новое сообщение; переписка из памяти показывается сразу, без анимации */
-.msg.is-new { animation: msgIn 0.2s var(--ease); }
 .msg-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* время — всегда в правом нижнем углу пузыря, как в Telegram. Чтобы текст его не закрывал, в конце текста
+   стоит пустой «распорка» ровно по ширине времени: помещается в последнюю строку — время рядом,
+   нет — распорка уходит на новую строку, и время оказывается под текстом */
+.msg { --meta-w: 43px; }          /* ширина времени + 14 (кит: зазор «Padding Time») */
+.msg.is-mine { --meta-w: 62px; }  /* то же и галочки */
+.msg-text::after { content: ""; display: inline-block; width: var(--meta-w); height: 1px; }
+/* время по киту: SF Pro 11/12, прозрачность 50%, справа 13 и снизу 5 от края пузыря; галочки 12×12, зазор 3 */
 .msg-meta {
-  float: right; display: inline-flex; align-items: center; gap: 3px; margin: 9px -4px -6px 10px;
-  font-size: 11px; line-height: 13px; color: var(--l2); white-space: nowrap; user-select: none; -webkit-user-select: none;
+  position: absolute; right: 13px; bottom: 5px; display: inline-flex; align-items: center; gap: 3px;
+  font-size: 11px; line-height: 12px; color: var(--l2); white-space: nowrap; user-select: none; -webkit-user-select: none;
   font-variant-numeric: tabular-nums;
 }
-.msg-meta .tick { color: inherit; width: 15px; height: 10px; }
+.msg-meta .tick { color: inherit; width: 14px; height: 10px; }
+/* подряд от одного человека: промежуток 2, у стыка скругление 8 (кит: Top / Mid / Bottom) */
 .msg.has-next { margin-bottom: -4px; }
-.msg:not(.is-mine).has-next { border-bottom-left-radius: 6px; }
-.msg:not(.is-mine).has-next + .msg:not(.is-mine) { border-top-left-radius: 6px; }
-.msg.is-mine.has-next { border-bottom-right-radius: 6px; }
-.msg.is-mine.has-next + .msg.is-mine { border-top-right-radius: 6px; }
+.msg:not(.is-mine).has-next { border-bottom-left-radius: 8px; }
+.msg:not(.is-mine).has-next + .msg:not(.is-mine) { border-top-left-radius: 8px; }
+.msg.is-mine.has-next { border-bottom-right-radius: 8px; }
+.msg.is-mine.has-next + .msg.is-mine { border-top-right-radius: 8px; }
 .msg.is-mine { align-self: flex-end; background: var(--blue); color: #fff; }
-.msg.is-mine .msg-meta { color: rgba(255, 255, 255, 0.75); }
+.msg.is-mine .msg-meta { color: rgba(255, 255, 255, 0.7); }
+/* «хвостик» — тот же контур, что в ките Telegram (слой Tail, 13.03×16.93): выступает на 5.62 за край пузыря,
+   а скругление угла остаётся 18 — хвост сам закрывает угол. Входящие — слева, свои — зеркально справа */
 .msg.is-tail::after {
-  content: ""; position: absolute; bottom: 0; width: 8px; height: 17px; background: inherit;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 17'%3E%3Cpath d='M0 0C0 8 1.6 13.4 7.6 16.4c.4.2.3.6-.1.6H0z'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 17'%3E%3Cpath d='M0 0C0 8 1.6 13.4 7.6 16.4c.4.2.3.6-.1.6H0z'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
+  content: ""; position: absolute; bottom: 0; width: 13.03px; height: 16.93px; background: inherit;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13.03 16.93' preserveAspectRatio='none'%3E%3Cpath d='M5.88184 0C6.13446 2.86173 6.62378 5.00673 7.57422 6.87207C8.86922 9.41347 10.7435 11.5983 13.0293 13.2598C10.1518 15.56 6.53757 16.9305 2.6123 16.9307C1.72412 16.9307 0.851433 16.8598 0 16.7246C3.19758 15.0392 5.42035 11.7524 5.59961 7.93066V0H5.88184Z'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13.03 16.93' preserveAspectRatio='none'%3E%3Cpath d='M5.88184 0C6.13446 2.86173 6.62378 5.00673 7.57422 6.87207C8.86922 9.41347 10.7435 11.5983 13.0293 13.2598C10.1518 15.56 6.53757 16.9305 2.6123 16.9307C1.72412 16.9307 0.851433 16.8598 0 16.7246C3.19758 15.0392 5.42035 11.7524 5.59961 7.93066V0H5.88184Z'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
 }
-.msg.is-mine.is-tail { border-bottom-right-radius: 0; }
-.msg.is-mine.is-tail::after { right: -7px; }
-.msg.is-tail:not(.is-mine) { border-bottom-left-radius: 0; }
-.msg.is-tail:not(.is-mine)::after { left: -7px; transform: scaleX(-1); }
+.msg.is-tail:not(.is-mine)::after { left: -5.62px; }
+.msg.is-mine.is-tail::after { right: -5.62px; transform: scaleX(-1); }
+/* одни эмодзи (до трёх) — крупно, без пузыря (кит: 110×110); время — тёмной таблеткой 18 высотой на нём:
+   отступы 7×3, скругление 9, чёрный 30% */
+.msg.is-emoji, .msg.is-mine.is-emoji { background: none; padding: 0; font-size: 88px; line-height: 110px; }
+.msg.is-emoji::after { display: none; }
+.msg.is-emoji .msg-text::after { display: none; }
+.msg.is-emoji .msg-meta {
+  right: 6px; bottom: 6px; padding: 3px 7px; border-radius: 9px; background: rgba(0, 0, 0, 0.3); color: #fff;
+  font-size: 11px; line-height: 12px;
+}
 .msg.is-pending { opacity: 0.6; }
 .msg.is-failed { background: var(--red); }
-@keyframes msgIn { from { opacity: 0; transform: translateY(6px); } }
 
 .composer {
   flex-shrink: 0; display: flex; align-items: flex-end; gap: 8px;
@@ -811,10 +870,6 @@ button.kset-row:hover { background: rgba(120, 120, 128, 0.08); }
    размеры своих иконок (icons-own.js): все в сетке 28 с полями по краям
    ===================================================================== */
 .nav-layer svg { width: 30px; height: 30px; }
-.chip { gap: 3px; padding: 0 8px; min-width: 40px; justify-content: center; }
-.chip-n:empty { display: none; }
-.chip:has(.chip-n:not(:empty)) { padding-right: 12px; }
-.chip-ic, .chip svg { width: 24px; height: 24px; }
 .post-more svg { width: 24px; height: 24px; }
 .pop-item svg { width: 24px; height: 24px; }
 .search-ic svg { width: 22px; height: 22px; }
@@ -870,9 +925,9 @@ button.kset-row:hover { background: rgba(120, 120, 128, 0.08); }
 .adm .skeleton { background: none; }
 
 /* ---------- репосты: счётчик у публикации, как лайки ---------- */
-.chip-repost.is-on { background: rgba(52, 199, 89, 0.12); color: #34C759; }
+.chip-repost.is-on { color: #34C759; }
 .chip-repost:disabled { cursor: default; }
-.chip-repost:disabled:hover { background: none; }
+.chip:disabled .chip-ic::before { background: transparent !important; }
 
 /* счётчики «подписчики / подписки» открывают списки */
 .stats .st-link { cursor: pointer; }
@@ -928,8 +983,9 @@ button.kset-row:hover { background: rgba(120, 120, 128, 0.08); }
    ===================================================================== */
 .post-body:empty { display: none; }
 .post-photo {
-  display: block; width: 100%; margin: 0 0 12px; padding: 0; border: 0;
-  border-radius: 14px; overflow: hidden; background: var(--fill-2); cursor: zoom-in;
+  display: block; width: 100%; margin: 10px 0 0; padding: 0; border: 0;
+  border-radius: 16px; overflow: hidden; background: var(--fill-2); cursor: zoom-in;
+  outline: 0.5px solid var(--sep); outline-offset: -0.5px;
 }
 .post-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .post-file, .att-file {
@@ -937,8 +993,14 @@ button.kset-row:hover { background: rgba(120, 120, 128, 0.08); }
   width: 100%; padding: 10px 12px; border: 0; border-radius: 14px;
   background: var(--fill-2); color: var(--l1); font: inherit; text-align: left;
 }
-.post-file { margin: 0 0 12px; cursor: pointer; }
-.post-body:empty + .post-photo, .post-body:empty + .post-file { margin-top: 10px; }
+/* файл как в Telegram (кит, сообщение «File»): значок 45, зазор 8, название 17/22 синим, подпись 13/18 вполсилы; текст — под файлом */
+.post-file { margin: 4px 0 6px; padding: 0; gap: 8px; cursor: pointer; background: none; border-radius: 12px; }
+.post-file .pf-ic { width: 45px; height: 45px; }
+.post-file .pf-ic svg { width: 24px; height: 24px; }
+.post-file + .post-body:empty { display: none; }
+.post-file .pf-main b { font-size: var(--t-body); line-height: 22px; font-weight: var(--w-reg, 400); color: var(--blue); }
+.post-file .pf-sub { font-size: var(--t-foot); line-height: 18px; }
+.post-body:empty + .post-photo { margin-top: 6px; }
 .pf-ic { width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; }
 .pf-ic svg { width: 24px; height: 24px; }
 .pf-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
