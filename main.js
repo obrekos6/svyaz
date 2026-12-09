@@ -38,7 +38,7 @@ $$('.logo').forEach((el) => { el.innerHTML = `<span class="logo-ic">${LOGO_SVG}<
 
 // ---------- цвет оформления (как выбор темы в Telegram): 12 цветов кита ----------
 // версия сайта: показывается в настройках
-const VERSION = 'v1.2.5 beta';
+const VERSION = 'v1.2.6 beta';
 
 const ACCENTS = [
   ['Синий', '#0088FF'], ['Голубой', '#00C0E8'], ['Бирюзовый', '#00C3D0'], ['Мятный', '#00C8B3'],
@@ -1936,6 +1936,10 @@ const SHEETS_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="tru
 const LOAD_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><rect x="5" y="8" width="20" height="3" rx="1.5"/><rect x="5" y="14" width="20" height="10" rx="3" opacity=".55"/></svg>';
 const LOCK_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M15 4.5a6 6 0 0 0-6 6V13h-.6A2.4 2.4 0 0 0 6 15.4v8.2A2.4 2.4 0 0 0 8.4 26h13.2a2.4 2.4 0 0 0 2.4-2.4v-8.2a2.4 2.4 0 0 0-2.4-2.4H21v-2.5a6 6 0 0 0-6-6Zm-3.6 6a3.6 3.6 0 0 1 7.2 0V13h-7.2v-2.5Z"/></svg>';
 const RELEASES = [
+  { version: '1.2.6 beta', items: [
+    { ic: icon('file'), color: '#0088FF', title: 'Игры в HTML-страницах',
+      text: 'Заработали страницы, которые берут готовые библиотеки (например, Three.js для 3D-игр) с jsDelivr, unpkg и cdnjs. Раньше они открывались пустым экраном.' },
+  ] },
   { version: '1.2.5 beta', items: [
     { ic: icon('palette'), big: true, color: '#5856D6', title: 'Тёмная тема',
       text: 'Связь повторяет тему устройства. Выбрать самому можно в «Настройки → Оформление»: «Авто», «Светлая» или «Тёмная».' },

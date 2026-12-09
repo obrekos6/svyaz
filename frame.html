@@ -6,8 +6,9 @@
   <meta name="robots" content="noindex">
   <!-- Песочница для HTML-страниц из публикаций. Открывается только внутри связи, во фрейме sandbox
        без allow-same-origin: у страницы «чужой» адрес, до входа и данных связи ей не добраться.
-       Свои скрипты и стили страница запустит, а в интернет не выйдет: ни запросов, ни внешних файлов, ни форм. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob: data:; style-src 'unsafe-inline' blob: data:; img-src data: blob:; media-src data: blob:; font-src data: blob:; worker-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src blob: data:">
+       Свои скрипты и стили страница запустит. Из интернета ей можно брать только готовые библиотеки (Three.js и т. п.)
+       с jsDelivr, unpkg и cdnjs; ни запросов (fetch), ни внешних картинок, ни форм. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob: data: https://cdn.jsdelivr.net/npm/ https://unpkg.com/ https://cdnjs.cloudflare.com/ajax/libs/; style-src 'unsafe-inline' blob: data: https://cdn.jsdelivr.net/npm/ https://unpkg.com/ https://cdnjs.cloudflare.com/ajax/libs/; img-src data: blob:; media-src data: blob:; font-src data: blob: https://cdn.jsdelivr.net/npm/ https://unpkg.com/ https://cdnjs.cloudflare.com/ajax/libs/; worker-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src blob: data:">
   <meta name="referrer" content="no-referrer">
   <title>страница</title>
 </head>
