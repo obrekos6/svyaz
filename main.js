@@ -38,7 +38,7 @@ $$('.logo').forEach((el) => { el.innerHTML = `<span class="logo-ic">${LOGO_SVG}<
 
 // ---------- цвет оформления (как выбор темы в Telegram): 12 цветов кита ----------
 // версия сайта: показывается в настройках
-const VERSION = 'v1.2.4 beta';
+const VERSION = 'v1.2.5 beta';
 
 const ACCENTS = [
   ['Синий', '#0088FF'], ['Голубой', '#00C0E8'], ['Бирюзовый', '#00C3D0'], ['Мятный', '#00C8B3'],
@@ -1936,6 +1936,10 @@ const SHEETS_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="tru
 const LOAD_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><rect x="5" y="8" width="20" height="3" rx="1.5"/><rect x="5" y="14" width="20" height="10" rx="3" opacity=".55"/></svg>';
 const LOCK_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M15 4.5a6 6 0 0 0-6 6V13h-.6A2.4 2.4 0 0 0 6 15.4v8.2A2.4 2.4 0 0 0 8.4 26h13.2a2.4 2.4 0 0 0 2.4-2.4v-8.2a2.4 2.4 0 0 0-2.4-2.4H21v-2.5a6 6 0 0 0-6-6Zm-3.6 6a3.6 3.6 0 0 1 7.2 0V13h-7.2v-2.5Z"/></svg>';
 const RELEASES = [
+  { version: '1.2.5 beta', items: [
+    { ic: icon('palette'), big: true, color: '#5856D6', title: 'Тёмная тема',
+      text: 'Связь повторяет тему устройства. Выбрать самому можно в «Настройки → Оформление»: «Авто», «Светлая» или «Тёмная».' },
+  ] },
   { version: '1.2.4 beta', items: [
     { ic: icon('heartFill'), color: '#FF3B30', title: 'Эмодзи Связи',
       text: 'Свои эмодзи в публикациях: кнопка со смайликом в окне «Новая публикация». Обычные эмодзи с клавиатуры остаются как есть.' },
@@ -2140,6 +2144,9 @@ function openSettings() {
       ${state.isAdmin ? `<div class="kset-group">${setRow('set-admin', 'shieldFill', '#5856D6', 'Админ-панель')}</div>` : ''}
       <div class="kset-title">Оформление</div>
       <div class="kset-group">
+        <div class="seg" id="theme-seg" role="radiogroup" aria-label="Тема">
+          ${[['auto', 'Авто'], ['light', 'Светлая'], ['dark', 'Тёмная']].map(([v, n]) => `<button type="button" role="radio" data-theme-pref="${v}" class="${themePref() === v ? 'is-on' : ''}" aria-checked="${themePref() === v}">${n}</button>`).join('')}
+        </div>
         <div class="kset-row is-static">
           <span class="sq" style="background:var(--blue)">${icon('palette')}</span>
           <span class="kset-label">Цвет оформления</span>
@@ -2169,6 +2176,12 @@ function openSettings() {
   $('#set-about').onclick = openWhatsNew;
   $('#set-admin')?.addEventListener('click', openAdmin);
   $('#set-blocked')?.addEventListener('click', openBlocked);
+  $('#theme-seg').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-theme-pref]');
+    if (!b) return;
+    setTheme(b.dataset.themePref);
+    $$('#theme-seg button').forEach((x) => { x.classList.toggle('is-on', x === b); x.setAttribute('aria-checked', String(x === b)); });
+  });
   $('#accents').addEventListener('click', (e) => {
     const b = e.target.closest('[data-accent]');
     if (!b) return;

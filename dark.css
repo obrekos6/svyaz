@@ -1,0 +1,117 @@
+/* =====================================================================
+   связь: тёмная тема. Цвета — системные из iOS (Human Interface Guidelines, тёмный вариант):
+   фон чёрный, карточки #1C1C1E, приподнятое #2C2C2E, разделители и заливки полупрозрачные.
+   Включается атрибутом data-theme="dark" на <html> (ставит boot.js).
+   ===================================================================== */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --l1: #FFFFFF;
+  --l2: rgba(235, 235, 245, 0.6);
+  --l3: rgba(235, 235, 245, 0.3);
+  --bg: #000000;
+  --bg-grouped: #000000;
+  --card: #1C1C1E;
+  --card-2: #2C2C2E;
+  --sep: rgba(84, 84, 88, 0.6);
+  --fill: rgba(120, 120, 128, 0.36);
+  --fill-2: rgba(120, 120, 128, 0.2);
+  --red: #FF453A;
+  /* экран входа */
+  --bg-primary: #000000;
+  --text-primary: #FFFFFF;
+  --text-secondary: rgba(235, 235, 245, 0.6);
+  --border-color: #38383A;
+  --accent-red: #FF453A;
+}
+:root[data-theme="dark"] body { background: #000000; }
+
+/* экран входа */
+:root[data-theme="dark"] .auth-title { color: #FFFFFF; }
+:root[data-theme="dark"] .auth-subtitle:not(.is-error) { color: rgba(235, 235, 245, 0.6); }
+
+/* ---------- карточки на чёрном фоне ---------- */
+:root[data-theme="dark"] .post,
+:root[data-theme="dark"] .skeleton,
+:root[data-theme="dark"] .search-results,
+:root[data-theme="dark"] .set-group { background: var(--card); }
+:root[data-theme="dark"] .feed-search { background: var(--card); box-shadow: none; }
+:root[data-theme="dark"] .skeleton span {
+  background-image: linear-gradient(90deg, var(--fill-2) 0%, rgba(120, 120, 128, 0.34) 50%, var(--fill-2) 100%);
+}
+:root[data-theme="dark"] .rp .ripple { background: rgba(255, 255, 255, 0.07); }
+:root[data-theme="dark"] .btn:hover { background: rgba(120, 120, 128, 0.46); }
+:root[data-theme="dark"] .btn.is-accent:hover { background: var(--blue); filter: brightness(1.12); }
+:root[data-theme="dark"] .chip-like.is-on { background: rgba(255, 69, 58, 0.18); }
+:root[data-theme="dark"] .chip-repost.is-on { background: rgba(48, 209, 88, 0.18); color: #30D158; }
+
+/* нижнее меню — «стекло» */
+:root[data-theme="dark"] .bottomnav { background: rgba(18, 18, 18, 0.88); }
+
+/* ---------- переписка: свои пузыри — цвета оформления, входящие — графитовые, как в «Сообщениях» ---------- */
+:root[data-theme="dark"] .msg:not(.is-mine):not(.is-failed) { background: #262629; }
+:root[data-theme="dark"] .msg-day span { background: var(--card); box-shadow: none; }
+:root[data-theme="dark"] .composer { background: var(--card); }
+:root[data-theme="dark"] .chat-view .composer { background: #000000; }
+:root[data-theme="dark"] .chat-view .composer textarea { background: var(--card); }
+:root[data-theme="dark"] .msg-quote { background: rgba(10, 132, 255, 0.18); }
+:root[data-theme="dark"] .msg.is-mine .msg-quote { background: rgba(255, 255, 255, 0.18); }
+
+/* шапка переписки и круглая «назад» — тёмное стекло с тонким светлым краем */
+:root[data-theme="dark"] .chat-view .chat-head::after,
+:root[data-theme="dark"] .chat-head .back-btn.cap,
+:root[data-theme="dark"] .chat-head .chat-more.cap,
+:root[data-theme="dark"] #user-view .back-btn {
+  background: rgba(44, 44, 46, 0.72);
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.45), inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+}
+:root[data-theme="dark"] .chat-head .cap,
+:root[data-theme="dark"] #user-view .back-btn { color: #FFFFFF; }
+:root[data-theme="dark"] .chat-title b { color: #FFFFFF; }
+:root[data-theme="dark"] .chat-title .muted { color: #8E8E93; }
+
+/* ---------- шторки (приподнятый слой) ---------- */
+:root[data-theme="dark"] .sheet { background: #1C1C1E; box-shadow: 0 0 40px rgba(0, 0, 0, 0.5); }
+:root[data-theme="dark"] .sheet.is-grouped { background: #1C1C1E; }
+:root[data-theme="dark"] .sheet.is-grouped .kset-group { background: var(--card-2); }
+:root[data-theme="dark"] .sheet .post,
+:root[data-theme="dark"] .sheet .set-group { background: var(--card-2); }
+:root[data-theme="dark"] .sheet-grip { background: #5A5A5F; }
+:root[data-theme="dark"] .sb-title { color: #FFFFFF; }
+:root[data-theme="dark"] .sb-close .sb-circle,
+:root[data-theme="dark"] .sheet.is-grouped .sb-close .sb-circle { background: rgba(120, 120, 128, 0.32); color: rgba(235, 235, 245, 0.6); }
+:root[data-theme="dark"] .sheet-wrap.is-open { background: rgba(0, 0, 0, 0.55); }
+:root[data-theme="dark"] .sheet.is-behind::after { background: rgba(0, 0, 0, 0.35); }
+:root[data-theme="dark"] .sheet .composer,
+:root[data-theme="dark"] .sheet .edit-form .auth-outlined,
+:root[data-theme="dark"] .edit-form .auth-outlined { background: #1C1C1E; }
+:root[data-theme="dark"] .edit-form .auth-outlined-input:not(:placeholder-shown) + .auth-outlined-label { background: #1C1C1E; }
+:root[data-theme="dark"] .sheet textarea { background: transparent; color: #FFFFFF; }
+:root[data-theme="dark"] .compose-preview { background: var(--card-2); }
+:root[data-theme="dark"] .accent-dot.is-on,
+:root[data-theme="dark"] .sheet.is-grouped .accent-dot.is-on { box-shadow: inset 0 0 0 3px #2C2C2E, 0 0 0 2px var(--c); }
+:root[data-theme="dark"] button.kset-row:hover { background: rgba(120, 120, 128, 0.18); }
+:root[data-theme="dark"] .kset-row + .kset-row::before { background: rgba(84, 84, 88, 0.65); }
+:root[data-theme="dark"] .kset-row .chev { color: rgba(235, 235, 245, 0.3); }
+:root[data-theme="dark"] .seg { background: rgba(120, 120, 128, 0.24); }
+:root[data-theme="dark"] .seg button.is-on { background: #636366; }
+
+/* ---------- меню, окна подтверждения, подсказки ---------- */
+:root[data-theme="dark"] .pop {
+  background: rgba(44, 44, 46, 0.8);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+}
+:root[data-theme="dark"] .pop-sep { background: rgba(0, 0, 0, 0.32); }
+:root[data-theme="dark"] .pop-item:hover,
+:root[data-theme="dark"] .pop-item:active { background: rgba(255, 255, 255, 0.09); }
+:root[data-theme="dark"] .pop-item.is-danger:hover,
+:root[data-theme="dark"] .pop-item.is-danger:active { background: rgba(255, 69, 58, 0.18); }
+:root[data-theme="dark"] .alert-wrap.is-open { background: rgba(0, 0, 0, 0.5); }
+:root[data-theme="dark"] .alert { background: rgba(44, 44, 46, 0.96); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), inset 0 0 0 0.5px rgba(255, 255, 255, 0.12); }
+:root[data-theme="dark"] .alert-btn { background: rgba(120, 120, 128, 0.32); }
+:root[data-theme="dark"] .alert-btn:hover { background: rgba(120, 120, 128, 0.44); }
+:root[data-theme="dark"] .toast { background: rgba(62, 62, 66, 0.96); }
+
+/* переключатель темы в настройках (как сегменты в iOS) — и в светлой теме тоже */
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin: 12px 12px 4px; padding: 2px; border-radius: 10px; background: rgba(120, 120, 128, 0.12); }
+.seg button { height: 32px; border: 0; border-radius: 8px; background: none; color: var(--l1); font: inherit; font-size: var(--t-foot); font-weight: var(--w-med); cursor: pointer; transition: background-color 0.2s; }
+.seg button.is-on { background: #FFFFFF; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12); font-weight: var(--w-semi); }
