@@ -151,10 +151,14 @@
 
     <!-- переписка -->
     <section class="overlay chat-view" id="chat-view" inert>
-      <header class="overlay-head">
-        <button type="button" class="back-btn rp" id="chat-back" aria-label="Назад"></button>
-        <button type="button" class="chat-title" id="chat-title"><b></b><span class="muted"></span></button>
-        <button type="button" class="chat-ava" id="chat-ava" aria-label="Профиль"></button>
+      <!-- шапка — «островки-капсулы» как в Telegram: назад · аватар с именем · ⋯ (только здесь, в переписке) -->
+      <header class="overlay-head chat-head">
+        <button type="button" class="back-btn cap rp" id="chat-back" aria-label="Назад"></button>
+        <button type="button" class="chat-peer cap rp" id="chat-peer" aria-label="Профиль">
+          <span class="chat-ava" id="chat-ava"></span>
+          <span class="chat-title" id="chat-title"><b></b><span class="muted"></span></span>
+        </button>
+        <button type="button" class="chat-more cap rp" id="chat-more" aria-label="Ещё"></button>
       </header>
       <div class="messages" id="messages"></div>
       <form class="composer" id="msg-form">
@@ -175,7 +179,7 @@
     integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"></script>
   <script src="config.js"></script>
   <script src="icons.js"></script>
-  <script src="icons-tg.js"></script>
+  <script src="icons-own.js"></script>
   <script src="app.js"></script>
   <script src="main.js"></script>
 </body>

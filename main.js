@@ -33,12 +33,12 @@ const VERIFIED_SVG = '<svg viewBox="0 0 56 56" aria-hidden="true"><path fill="cu
 const vbadge = (p) => (p?.verified ? `<span class="vbadge" role="img" aria-label="Подтверждённый аккаунт" title="Подтверждённый аккаунт">${VERIFIED_SVG}</span>` : '');
 
 // логотип связи (Logo.jsx из старой связи)
-const LOGO_SVG = '<svg viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M20.5648 6.098C24.306 7.27476 27 10.5546 27 14.4177C27 17.1829 25.7305 19.4506 23.5719 21.0631C23.2958 21.2689 23.0432 22.4114 23.6595 23.372C24.2724 24.3326 25.0401 24.7718 24.6563 24.9364C24.4172 25.0394 23.0163 25.0874 22.0061 24.511C20.5614 23.6842 20.154 22.8608 19.8442 22.9329C19.0999 23.1078 18.3187 23.2005 17.5172 23.2005C15.7426 23.2005 14.0824 22.7476 12.6614 21.9654C18.1133 21.413 22.3967 17.0937 22.3967 11.7828C22.3967 9.67288 21.7198 7.72076 20.5648 6.098ZM11.4828 3C16.7192 3 20.9655 6.93168 20.9655 11.7828C20.9655 16.6339 16.7192 20.5656 11.4828 20.5656C10.6813 20.5656 9.90005 20.473 9.15585 20.298C8.84604 20.226 8.43858 21.0494 6.99394 21.8762C5.9837 22.4526 4.58284 22.4045 4.34375 22.3016C3.95986 22.1369 4.72764 21.6978 5.34052 20.7372C5.95676 19.7765 5.7042 18.6341 5.42807 18.4282C3.26953 16.8158 2 14.548 2 11.7828C2 6.93168 6.24636 3 11.4828 3Z"/></svg>';
+const LOGO_SVG = '<svg viewBox="1.5 2 25 25" aria-hidden="true"><path d="M8.26 18.1L8.04 18.03L7.82 17.96L7.58 18.03L7.33 18.25L7.07 18.46L6.83 18.65L6.58 18.82L6.34 18.98L6.09 19.12L5.83 19.24L5.57 19.34L5.29 19.43L5 19.49L4.69 19.54L4.36 19.56L4.01 19.56L3.64 19.54L3.77 19.26L3.95 19.05L4.11 18.81L4.25 18.54L4.37 18.26L4.46 17.97L4.53 17.67L4.57 17.36L4.59 17.05L4.59 16.75L4.56 16.46L4.51 16.19L4.44 15.93L4.35 15.7L4.22 15.51L4.09 15.35L3.96 15.18L3.84 15.01L3.72 14.84L3.61 14.67L3.5 14.49L3.4 14.31L3.31 14.13L3.22 13.94L3.13 13.76L3.05 13.57L2.98 13.38L2.92 13.19L2.86 12.99L2.8 12.8L2.76 12.6L2.72 12.4L2.68 12.21L2.65 12.01L2.63 11.81L2.61 11.61L2.6 11.41L2.6 11.21L2.6 11.01L2.61 10.81L2.63 10.61L2.65 10.41L2.68 10.21L2.71 10.01L2.75 9.82L2.8 9.62L2.85 9.43L2.91 9.23L2.98 9.04L3.05 8.85L3.12 8.66L3.21 8.47L3.3 8.29L3.39 8.11L3.49 7.93L3.6 7.75L3.71 7.57L3.83 7.4L3.95 7.23L4.08 7.07L4.21 6.9L4.35 6.74L4.49 6.58L4.64 6.43L4.79 6.28L4.95 6.14L5.11 5.99L5.28 5.85L5.45 5.72L5.62 5.59L5.8 5.46L5.99 5.34L6.17 5.23L6.36 5.11L6.56 5L6.75 4.9L6.96 4.8L7.16 4.71L7.36 4.62L7.57 4.53L7.79 4.46L8 4.38L8.22 4.31L8.43 4.25L8.65 4.19L8.88 4.14L9.1 4.09L9.33 4.05L9.55 4.01L9.78 3.98L10.01 3.95L10.24 3.93L10.47 3.91L10.7 3.9L10.93 3.9L11.16 3.9L11.39 3.91L11.62 3.92L11.85 3.94L12.08 3.96L12.3 3.99L12.53 4.02L12.76 4.06L12.98 4.11L13.2 4.16L13.43 4.21L13.65 4.27L13.86 4.34L14.08 4.41L14.29 4.48L14.5 4.56L14.71 4.65L14.92 4.74L15.12 4.84L15.32 4.94L15.51 5.04L15.71 5.15L15.89 5.27L16.08 5.39L16.26 5.51L16.44 5.64L16.61 5.77L16.78 5.9L16.95 6.04L17.11 6.19L17.26 6.34L17.41 6.49L17.56 6.64L17.7 6.8L17.84 6.96L17.97 7.13L18.1 7.29L17.65 7.3L17.2 7.31L16.75 7.34L16.3 7.39L15.86 7.46L15.42 7.54L14.98 7.65L14.56 7.77L14.13 7.91L13.72 8.07L13.31 8.24L12.92 8.43L12.53 8.64L12.16 8.86L11.79 9.1L11.44 9.35L11.11 9.62L10.78 9.9L10.48 10.19L10.18 10.5L9.91 10.82L9.65 11.15L9.41 11.49L9.18 11.84L8.98 12.2L8.79 12.56L8.62 12.94L8.47 13.32L8.34 13.7L8.24 14.1L8.15 14.49L8.08 14.89L8.03 15.29L8.01 15.69L8 16.1L8.02 16.5L8.05 16.9L8.11 17.3L8.19 17.7L8.28 18.09Z" fill="currentColor" stroke="currentColor" stroke-width="0.5" stroke-linejoin="round"/><path d="M23.69 19.91L23.59 20.11L23.52 20.33L23.47 20.56L23.43 20.82L23.42 21.08L23.43 21.35L23.46 21.62L23.51 21.89L23.58 22.16L23.67 22.42L23.78 22.66L23.92 22.88L24.07 23.09L24.25 23.26L24.45 23.41L24.1 23.44L23.78 23.45L23.48 23.44L23.19 23.41L22.93 23.36L22.67 23.29L22.43 23.21L22.2 23.11L21.97 22.99L21.75 22.86L21.54 22.71L21.32 22.55L21.09 22.37L20.87 22.19L20.63 21.98L20.44 22.05L20.25 22.11L20.05 22.17L19.86 22.23L19.66 22.27L19.46 22.32L19.26 22.36L19.06 22.39L18.85 22.42L18.65 22.45L18.45 22.47L18.24 22.48L18.04 22.49L17.83 22.5L17.63 22.5L17.42 22.5L17.21 22.49L17.01 22.47L16.8 22.45L16.6 22.43L16.4 22.4L16.2 22.37L15.99 22.33L15.8 22.29L15.6 22.24L15.4 22.19L15.21 22.13L15.01 22.07L14.82 22L14.63 21.93L14.45 21.86L14.26 21.78L13.99 21.65L13.73 21.51L13.47 21.37L13.22 21.21L12.97 21.05L12.74 20.87L12.51 20.69L12.29 20.5L12.08 20.31L11.88 20.1L11.69 19.89L11.51 19.67L11.34 19.45L11.19 19.22L11.04 18.99L10.9 18.75L10.78 18.5L10.67 18.25L10.56 18L10.48 17.74L10.4 17.49L10.33 17.22L10.28 16.96L10.24 16.7L10.22 16.43L10.2 16.16L10.2 15.89L10.21 15.63L10.24 15.36L10.27 15.1L10.32 14.83L10.38 14.57L10.46 14.31L10.54 14.05L10.64 13.8L10.75 13.55L10.88 13.3L11.01 13.06L11.15 12.83L11.31 12.6L11.48 12.37L11.65 12.15L11.84 11.94L12.04 11.74L12.25 11.54L12.46 11.35L12.69 11.16L12.92 10.99L13.16 10.82L13.41 10.67L13.67 10.52L13.93 10.38L14.2 10.25L14.39 10.17L14.57 10.09L14.76 10.02L14.95 9.95L15.14 9.89L15.34 9.83L15.53 9.78L15.73 9.73L15.93 9.68L16.13 9.64L16.33 9.61L16.54 9.58L16.74 9.55L16.94 9.53L17.15 9.52L17.35 9.51L17.56 9.5L17.77 9.5L17.97 9.5L18.18 9.51L18.38 9.53L18.59 9.55L18.79 9.57L18.99 9.6L19.2 9.63L19.4 9.67L19.6 9.71L19.79 9.76L19.99 9.81L20.19 9.87L20.38 9.93L20.57 9.99L20.76 10.07L20.95 10.14L21.13 10.22L21.4 10.35L21.67 10.48L21.92 10.63L22.18 10.78L22.42 10.95L22.66 11.12L22.88 11.3L23.1 11.49L23.31 11.69L23.51 11.89L23.7 12.1L23.88 12.32L24.05 12.54L24.21 12.77L24.36 13.01L24.49 13.25L24.62 13.49L24.73 13.74L24.83 13.99L24.92 14.25L25 14.51L25.06 14.77L25.12 15.03L25.16 15.3L25.18 15.56L25.2 15.83L25.2 16.1L25.19 16.36L25.16 16.63L25.13 16.9L25.08 17.16L25.02 17.42L24.94 17.68L24.86 17.94L24.76 18.19L24.65 18.44L24.53 18.69L24.4 18.93L24.25 19.17L24.09 19.4L23.93 19.62L23.75 19.84Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 $$('.logo').forEach((el) => { el.innerHTML = `<span class="logo-ic">${LOGO_SVG}</span><span class="logo-word">связь</span>`; });
 
 // ---------- цвет оформления (как выбор темы в Telegram): 12 цветов кита ----------
 // версия сайта: показывается в настройках
-const VERSION = 'v1.2.3 beta';
+const VERSION = 'v1.2.4 beta';
 
 const ACCENTS = [
   ['Синий', '#0088FF'], ['Голубой', '#00C0E8'], ['Бирюзовый', '#00C3D0'], ['Мятный', '#00C8B3'],
@@ -52,6 +52,20 @@ function applyAccent(c) {
   root.setProperty('--accent-blue', c);
 }
 applyAccent(localStorage.getItem('svyaz-accent') || '#0088FF');
+
+// ---------- свои эмодзи «Связи» (нарисованы на заказ) ----------
+// Человек сам выбирает: обычный эмодзи с клавиатуры или свой из панели. Обычные не подменяются.
+// В тексте свой эмодзи записан словом в двоеточиях; картинкой он становится только в публикациях.
+const SV_EMOJI = [
+  ['улыбка', 'smile'], ['смех', 'laugh'], ['плачу', 'cry'], ['грусть', 'sad'], ['нейтрально', 'neutral'],
+  ['думаю', 'think'], ['крутой', 'cool'], ['злюсь', 'angry'], ['влюблён', 'love'], ['сердце', 'heart'],
+  ['огонь', 'fire'], ['класс', 'like'], ['дизлайк', 'dislike'],
+];
+const SV_FILES = new Map(SV_EMOJI);
+const SV_RE = new RegExp(`:(${SV_EMOJI.map(([n]) => n).join('|')}):`, 'g');
+const svImg = (name) => `<img class="emoji sv-emoji" src="emoji/${SV_FILES.get(name)}.webp" alt=":${name}:" draggable="false">`;
+// текст публикации: обычные эмодзи — как везде, плюс свои
+const postText = (text) => emojify(text).replace(SV_RE, (m, name) => svImg(name));
 
 // ---------- эмодзи как в Telegram: картинки Apple вместо системных ----------
 const EMOJI_CDN = 'https://cdn.jsdelivr.net/npm/emoji-datasource-apple@15.1.2/img/apple/64/';
@@ -102,6 +116,7 @@ const compact = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + ' м
 // статичные иконки
 $('#user-back').innerHTML = icon('back');
 $('#chat-back').innerHTML = icon('back');
+$('#chat-more').innerHTML = icon('more');
 $('#msg-send').innerHTML = icon('send');
 $('#search-ic').innerHTML = icon('search');
 $('#search-clear').innerHTML = icon('close');
@@ -314,6 +329,7 @@ async function loading(promise) {
 const cache = {
   feed: {}, grid: new Map(), stats: new Map(), msgs: new Map(), comments: new Map(), people: null,
   time: {}, // ключ → когда последний раз брали из сети
+  seen: [], // публикации, уже показанные в «Для Вас» и «Подписках»
 };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -348,11 +364,10 @@ function persist() { clearTimeout(persistTimer); persistTimer = setTimeout(saveC
 function saveCache() {
   clearTimeout(persistTimer);
   if (!state.me || persistOff) return;
-  // отметки времени старше часа уже ничего не решают — не храним
-  const now = Date.now();
-  for (const k in cache.time) if (now - cache.time[k] > 60 * MIN) delete cache.time[k];
+  // отметки «загружали недавно» не храним: после обновления страницы всё запрашивается заново,
+  // а сохранённое нужно только чтобы показать экран сразу, не дожидаясь сервера
   const data = {
-    time: cache.time, feed: cache.feed, people: cache.people,
+    feed: cache.feed, seen: cache.seen, people: cache.people,
     grid: [...cache.grid].slice(-20), stats: [...cache.stats].slice(-50), comments: [...cache.comments].slice(-30),
     profiles: [...state.profiles.values()].slice(-300),
     chats: state.chats || null,
@@ -370,8 +385,9 @@ function readCache(id) {
 function restoreCache(d = readCache(state.me.id)) {
   try {
     if (!d) return;
-    cache.time = d.time || {};
+    cache.time = {};
     cache.feed = d.feed || {};
+    cache.seen = d.seen || [];
     cache.people = d.people || null;
     cache.grid = new Map(d.grid || []);
     cache.stats = new Map(d.stats || []);
@@ -379,12 +395,15 @@ function restoreCache(d = readCache(state.me.id)) {
     cache.msgs = new Map(d.msgs || []);
     (d.profiles || []).forEach((p) => { if (p && !state.profiles.has(p.id)) state.profiles.set(p.id, p); });
     state.chats = d.chats || null;
-    delete cache.time.chats;
   } catch { /* испорченную память просто не используем */ }
 }
 function clearCache() {
   Object.keys(localStorage).filter((k) => k.startsWith(STORE_PREFIX)).forEach((k) => localStorage.removeItem(k));
+  // фото и страницы из публикаций тоже стираем (эмодзи и шрифты — общие, остаются)
+  if ('caches' in window) { caches.delete('svyaz-media'); caches.delete('svyaz-pages'); }
 }
+// файлы (фото, страницы, эмодзи, шрифты) хранит sw.js; работает на https и localhost
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 // ушли со вкладки или закрыли — сохраняем сразу
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveCache(); });
 // вход больше не действует (вышли на другом устройстве, вход отозван) — стираем память и на экран входа
@@ -404,7 +423,7 @@ function selectTab(id) {
   document.body.dataset.tab = id;
   const page = $(`.page[data-page="${id}"]`);
   if (same) page.scrollTo({ top: 0, behavior: 'smooth' });
-  if (id === 'feed' && (same || !page.dataset.loaded)) loading(loadFeed(same)); // повторное нажатие — обновить
+  if (id === 'feed' && (same || !page.dataset.loaded || !fresh('feed-' + state.feedMode, MIN))) loading(loadFeed(same)); // повторное нажатие — обновить
   if (id === 'chats') loading(loadChats());
   if (id === 'profile') loading(renderMyProfile());
 }
@@ -475,10 +494,13 @@ async function loadFeed(force = false) {
   const token = ++feedToken;
   const mode = state.feedMode;
   const cached = cache.feed[mode];
-  if (cached) renderFeed(list, mode, cached); else list.innerHTML = skeleton(2);
-  loadSuggest();
   // загружали меньше минуты назад — в сеть не ходим (обновить — нажать на «Ленту» ещё раз)
-  if (cached && !force && fresh('feed-' + mode, MIN)) return;
+  const skip = cached && !force && fresh('feed-' + mode, MIN);
+  const mixed = mode !== 'new'; // «Для Вас» и «Подписки» перемешиваются
+  // прежний порядок не показываем, если сейчас придёт новый, — иначе лента прыгнет на глазах
+  if (cached && (skip || !mixed)) renderFeed(list, mode, cached); else list.innerHTML = skeleton(2);
+  loadSuggest();
+  if (skip) return;
   let rows = [], error = null;
   if (mode === 'rec') {
     ({ data: rows, error } = await sb.rpc('recommended_feed', { p_limit: 30, p_offset: 0 }).select(FCOLS));
@@ -490,14 +512,33 @@ async function loadFeed(force = false) {
     if (ids.length) ({ data: rows, error } = await sb.from('post_feed').select(FCOLS).in('author_id', ids).order('created_at', { ascending: false }).limit(30));
   }
   if (token !== feedToken) return;
-  if (error) { if (!cached) list.innerHTML = empty('Не удалось загрузить ленту', 'Проверьте соединение'); return; }
+  if (error) {
+    // нет связи — показываем то, что осталось в памяти
+    if (cached) renderFeed(list, mode, cached); else list.innerHTML = empty('Не удалось загрузить ленту', 'Проверьте соединение');
+    return;
+  }
   stamp('feed-' + mode);
   rows = rows || [];
-  if (cached && same(cached, rows)) { persist(); return; } // ничего не изменилось — экран не трогаем
+  if (!mixed && cached && same(cached, rows)) { persist(); return; } // ничего не изменилось — экран не трогаем
+  if (mixed) rows = mixFeed(rows, cached);
   cache.feed[mode] = rows;
   renderFeed(list, mode, rows);
-  if (!cached) appear(list);
+  if (mixed || !cached) appear(list);
   persist();
+}
+// новые для человека — сверху (как пришли), уже виденные — вперемешку; порядок не повторяет прошлый
+function mixFeed(rows, prev) {
+  const seen = new Set(cache.seen);
+  const old = rows.filter((p) => seen.has(p.id));
+  for (let i = old.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [old[i], old[j]] = [old[j], old[i]];
+  }
+  const out = [...rows.filter((p) => !seen.has(p.id)), ...old];
+  const ids = (list) => list.map((p) => p.id).join();
+  if (prev && out.length > 1 && ids(out) === ids(prev)) out.push(out.shift());
+  cache.seen = [...new Set([...cache.seen, ...out.map((p) => p.id)])].slice(-500);
+  return out;
 }
 function renderFeed(list, mode, rows) {
   if (!rows.length) {
@@ -536,7 +577,7 @@ function postCard(p) {
   el.querySelector('.post-name').textContent = p.name || p.username;
   el.querySelector('.post-name').insertAdjacentHTML('beforeend', vbadge(p));
   el.querySelector('.post-user').textContent = '@' + p.username;
-  el.querySelector('.post-body').innerHTML = emojify(p.body);
+  el.querySelector('.post-body').innerHTML = postText(p.body);
   const pf = el.querySelector('.post-file b');
   if (pf) pf.textContent = p.media_name || 'page.html';
   el._post = p;
@@ -741,7 +782,10 @@ async function compressPhoto(file) {
 }
 // сжатие потоком: файл не превращается в строку целиком, даже 25 МБ сжимаются быстро
 async function gzipBlob(blob) {
-  return new Response(blob.stream().pipeThrough(new CompressionStream('gzip'))).blob();
+  const gz = await new Response(blob.stream().pipeThrough(new CompressionStream('gzip'))).blob();
+  // тип обязателен: для файлов библиотека не смотрит на contentType при отправке, а берёт тип самого файла,
+  // а без него хранилище считает его «application/octet-stream» и отклоняет
+  return gz.slice(0, gz.size, 'application/gzip');
 }
 // crypto.randomUUID есть только на https — для проверки по локальной сети делаем сами
 const uuid = () => crypto.randomUUID ? crypto.randomUUID()
@@ -765,7 +809,7 @@ document.addEventListener('click', (e) => {
   const card = e.target.closest('.post');
   if (!card?._post) return;
   const p = card._post;
-  if (e.target.closest('.post-author')) { openUser(p.author_id); return; }
+  if (e.target.closest('.post-author')) { openUser(p.author_id, card.querySelector('.post-head .post-author')); return; }
   if (e.target.closest('.post-photo')) { openPhoto(p); return; }
   if (e.target.closest('.post-file')) { openHtml(p); return; }
   if (e.target.closest('.chip-like')) { toggleLike(p); return; }
@@ -824,33 +868,64 @@ function sharePost(p) {
 }
 
 // ---------- маленькое всплывающее меню у кнопки (контекстное меню кита) ----------
-function popMenu(anchor, items, align = 'right') {
-  closePop();
+// cover — меню раскрывается прямо из кнопки, накрывая её (как «⋯» в шапке переписки Telegram)
+function popMenu(anchor, items, align = 'right', cover = false) {
+  $$('.pop-wrap').forEach((x) => { x._pop?.anchor?.classList.remove('pop-source'); x.remove(); });
   const wrap = h(`<div class="pop-wrap"><div class="pop" role="menu"></div></div>`);
   const menu = wrap.firstElementChild;
-  items.forEach((it) => {
+  items.forEach((it, i) => {
+    // толстая полоса-разделитель одна: после главного пункта, а если такого нет — перед опасными
+    const grouped = items.some((x) => x.group);
+    if (i && (items[i - 1].group || (!grouped && it.danger && !items[i - 1].danger))) menu.appendChild(h('<div class="pop-sep" role="separator"></div>'));
     const b = h(`<button type="button" class="pop-item ${it.danger ? 'is-danger' : ''}" role="menuitem"><span></span>${icon(it.icon)}</button>`);
     b.firstElementChild.textContent = it.label;
     b.onclick = () => { closePop(); it.onClick(); };
     menu.appendChild(b);
   });
   document.body.appendChild(wrap);
-  // под кнопкой (по её правому краю, или левому — align='left'); если не влезает вниз — над ней
   const r = anchor.getBoundingClientRect();
-  const mh = menu.offsetHeight, mw = menu.offsetWidth;
-  const below = r.bottom + 6 + mh < window.innerHeight - 12;
-  menu.style.top = (below ? r.bottom + 6 : r.top - 6 - mh) + 'px';
-  menu.style.left = Math.max(12, Math.min(align === 'left' ? r.left : r.right - mw, window.innerWidth - mw - 12)) + 'px';
-  menu.style.transformOrigin = `${below ? 'top' : 'bottom'} ${align}`;
+  const mw = menu.offsetWidth, mh = menu.offsetHeight;
+  // маленькая кнопка (точки, скрепка) сама «растекается» в панель; у крупных объектов меню встаёт рядом
+  const morph = r.width <= 60 && r.height <= 60;
+  const down = (morph ? r.top : r.bottom + 6) + mh < window.innerHeight - 8 || (cover && !morph);
+  const top = morph ? (down ? r.top : r.bottom - mh) : cover ? r.top : down ? r.bottom + 6 : r.top - 6 - mh;
+  const left = Math.max(8, Math.min(align === 'left' ? r.left : r.right - mw, window.innerWidth - mw - 8));
+  menu.style.top = Math.max(8, top) + 'px';
+  menu.style.left = left + 'px';
+  menu.style.transformOrigin = morph ? `${align} ${down ? 'top' : 'bottom'}`
+    : `${r.left + r.width / 2 - left}px ${r.top + r.height / 2 - top}px`;
+  const sx = morph ? r.width / mw : 0.3, sy = morph ? r.height / mh : 0.3;
+  const from = `scale(${sx}, ${sy})`;
+  wrap._pop = { anchor, from };
+  anchor.setAttribute('aria-haspopup', 'menu');
+  anchor.setAttribute('aria-expanded', 'true');
   wrap.addEventListener('click', (e) => { if (e.target === wrap) closePop(); });
-  requestAnimationFrame(() => wrap.classList.add('is-open'));
+  wrap.classList.add('is-open');
+  if (reduceMotion()) return;
+  if (morph) anchor.classList.add('pop-source');
+  // спокойно вырастает из кнопки: без отскока, с плавным торможением
+  menu.animate([
+    { transform: from, borderRadius: `${mw / 2}px / ${mh / 2}px`, opacity: 0.4 },
+    { transform: 'none', borderRadius: '28px', opacity: 1 },
+  ], { duration: 220, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
+  [...menu.children].forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 50, easing: 'ease-out', fill: 'backwards' }));
 }
 function closePop() {
   const w = $('.pop-wrap');
-  if (!w) return;
+  if (!w || w.classList.contains('is-closing')) return;
   w.classList.remove('is-open');
   w.classList.add('is-closing');
-  setTimeout(() => w.remove(), 150);
+  const { anchor, from } = w._pop || {};
+  anchor?.setAttribute('aria-expanded', 'false');
+  // кнопку возвращаем, только если из неё уже не открыли новое меню
+  const free = () => { if (!$$('.pop-wrap.is-open').some((x) => x._pop?.anchor === anchor)) anchor?.classList.remove('pop-source'); };
+  const done = () => { w.remove(); free(); };
+  if (!from || reduceMotion()) { done(); return; }
+  // панель стекает обратно в кнопку
+  w.firstElementChild.animate([{ transform: 'none', opacity: 1 }, { transform: from, opacity: 0 }],
+    { duration: 150, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' });
+  setTimeout(free, 100);
+  setTimeout(done, 150);
 }
 
 // ---------- подтверждение — «Action Sheet» кита: карточка снизу, кнопки-капсулы ----------
@@ -988,12 +1063,17 @@ const bumpFollowing = (on) => {
   const s = cache.stats.get(state.me.id);
   if (s) s.following += on ? 1 : -1;
   flistCache.delete('following:' + state.me.id);
+  // ленты «Подписки» и «Для Вас» зависят от подписок — при следующем показе загрузим заново
+  unstamp('feed-follow');
+  unstamp('feed-rec');
+  // открыта лента «Подписки» — обновляем сразу
+  if (state.tab === 'feed' && state.feedMode === 'follow') loading(loadFeed(true));
   persist();
 };
 
 document.addEventListener('click', async (e) => {
   const u = e.target.closest('[data-user]');
-  if (u && !e.target.closest('.post')) { openUser(u.dataset.user); return; }
+  if (u && !e.target.closest('.post')) { openUser(u.dataset.user, u); return; }
   const f = e.target.closest('[data-follow]');
   if (f) {
     const id = f.dataset.follow;
@@ -1029,9 +1109,14 @@ function openCompose() {
       <div class="compose-row">
         <div class="compose-who">${avatar(state.me, 32)}<b>${esc(state.me.username)}${vbadge(state.me)}</b></div>
         <textarea id="compose-text" maxlength="2000" placeholder="Что нового?" rows="6"></textarea>
+        <div class="compose-preview" id="compose-preview" aria-label="Как будет выглядеть" hidden></div>
         <div class="compose-att" id="compose-att" hidden></div>
+        <div class="sv-panel" id="sv-panel" hidden>${SV_EMOJI.map(([n]) => `<button type="button" class="rp" data-sv="${n}" aria-label="${n}">${svImg(n)}</button>`).join('')}</div>
         <div class="compose-tools">
-          ${state.media ? `<button type="button" class="icon-btn compose-attach rp" id="compose-attach" aria-label="Прикрепить">${icon('attach')}</button>` : '<span></span>'}
+          <span class="compose-btns">
+          ${state.media ? `<button type="button" class="icon-btn compose-attach rp" id="compose-attach" aria-label="Прикрепить">${icon('attach')}</button>` : ''}
+          <button type="button" class="icon-btn sv-toggle rp" id="sv-toggle" aria-label="Эмодзи Связи" aria-expanded="false">${svImg('улыбка')}</button>
+          </span>
           <div class="compose-count" id="compose-count">0/2000</div>
         </div>
         <input type="file" id="compose-photo" accept="image/*" hidden>
@@ -1096,9 +1181,29 @@ function openCompose() {
       { label: 'HTML-страница', icon: 'file', onClick: () => htmlIn.click() },
     ], 'left'));
   }
-  ta.addEventListener('input', () => {
+  const preview = $('#compose-preview');
+  const onText = () => {
     update();
     $('#compose-count').textContent = `${ta.value.length}/2000`;
+    // свой эмодзи в поле виден словом — ниже показываем, как будет в публикации
+    SV_RE.lastIndex = 0;
+    preview.hidden = !SV_RE.test(ta.value);
+    SV_RE.lastIndex = 0;
+    if (!preview.hidden) preview.innerHTML = postText(ta.value);
+  };
+  ta.addEventListener('input', onText);
+  const panel = $('#sv-panel');
+  $('#sv-toggle').addEventListener('click', (e) => {
+    panel.hidden = !panel.hidden;
+    e.currentTarget.setAttribute('aria-expanded', String(!panel.hidden));
+  });
+  panel.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sv]');
+    if (!b) return;
+    const token = `:${b.dataset.sv}:`;
+    if (ta.value.length - (ta.selectionEnd - ta.selectionStart) + token.length > ta.maxLength) return;
+    ta.setRangeText(token, ta.selectionStart, ta.selectionEnd, 'end');
+    onText();
   });
   setTimeout(() => ta.focus(), 260);
   $('#compose-form').addEventListener('submit', async (e) => {
@@ -1165,7 +1270,7 @@ async function openPost(p) {
     </form>`);
   $('#comments .is-caption b').textContent = p.username;
   $('#comments .is-caption b').insertAdjacentHTML('beforeend', vbadge(p));
-  $('#comments .is-caption .c-text').innerHTML = p.body ? emojify(p.body)
+  $('#comments .is-caption .c-text').innerHTML = p.body ? postText(p.body)
     : `<span class="muted">${p.media_type === 'photo' ? 'Фото' : esc(p.media_name || 'HTML-страница')}</span>`;
 
   const rowsBox = $('#comment-rows');
@@ -1331,7 +1436,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (!$('#sheet-wrap').hidden) closeSheet();
   else if ($('#chat-view').classList.contains('is-open')) closeChat();
-  else if ($('#user-view').classList.contains('is-open')) closeUser();
+  else if ($('#user-view').classList.contains('is-open')) backFromUser();
 });
 
 // =====================================================================
@@ -1347,15 +1452,18 @@ async function profileStats(id) {
 }
 
 function profileHeader(p, s, actions) {
+  const st = (k, n, one, few, many) => s
+    ? `<b class="st-${k}">${compact(n)}</b> <span class="st-${k}-l">${plural(n, one, few, many)}</span>`
+    : `<b class="st-${k}"><i class="st-wait"></i></b> <span class="st-${k}-l">${many}</span>`;
   return `
     <header class="profile-head">
       <div class="profile-ava">${avatar(p, 150)}</div>
       <div class="profile-info">
         <div class="profile-row1"><h2>${esc(p.name || p.username)}${vbadge(p)}</h2><div class="profile-actions">${actions}</div></div>
         <ul class="stats">
-          <li><b class="st-posts">${compact(s.posts)}</b> <span class="st-posts-l">${plural(s.posts, 'публикация', 'публикации', 'публикаций')}</span></li>
-          <li class="st-link" data-flist="followers" data-uid="${p.id}"><b class="st-followers">${compact(s.followers)}</b> <span class="st-followers-l">${plural(s.followers, 'подписчик', 'подписчика', 'подписчиков')}</span></li>
-          <li class="st-link" data-flist="following" data-uid="${p.id}"><b class="st-following">${compact(s.following)}</b> <span class="st-following-l">${plural(s.following, 'подписка', 'подписки', 'подписок')}</span></li>
+          <li>${st('posts', s?.posts, 'публикация', 'публикации', 'публикаций')}</li>
+          <li class="st-link" data-flist="followers" data-uid="${p.id}">${st('followers', s?.followers, 'подписчик', 'подписчика', 'подписчиков')}</li>
+          <li class="st-link" data-flist="following" data-uid="${p.id}">${st('following', s?.following, 'подписка', 'подписки', 'подписок')}</li>
         </ul>
         <div class="profile-name">@${esc(p.username)}</div>
         ${p.bio ? `<p class="profile-bio">${emojify(p.bio)}</p>` : ''}
@@ -1493,10 +1601,15 @@ async function renderMyProfile() {
   await grid;
 }
 
-function userMenu(p, anchor) {
+function userMenu(p, anchor) { popMenu(anchor, userMenuItems(p)); }
+// «⋯» в шапке переписки: профиль собеседника и то же, что в его профиле
+function chatMenu(p, anchor) {
+  popMenu(anchor, [{ label: 'Профиль', icon: 'profile', onClick: () => openUser(p.id, $('#chat-peer')) }, ...userMenuItems(p)], 'right', true);
+}
+function userMenuItems(p) {
   const blocked = state.blocked.has(p.id);
-  popMenu(anchor, [
-    { label: 'Поделиться профилем', icon: 'share', onClick: () => {
+  return [
+    { label: 'Поделиться профилем', icon: 'share', group: true, onClick: () => {
       const text = `${p.name || p.username} (@${p.username}) в связи`;
       if (navigator.share) navigator.share({ text }).catch(() => {});
       else { navigator.clipboard?.writeText('@' + p.username); toast('Юзернейм скопирован'); }
@@ -1507,7 +1620,7 @@ function userMenu(p, anchor) {
         title: `Заблокировать @${p.username}?`, text: 'Этот человек не сможет писать Вам сообщения. Подписки останутся как есть.',
         ok: 'Заблокировать', danger: true, onOk: () => setBlocked(p, true),
       }) },
-  ]);
+  ];
 }
 async function setBlocked(p, on) {
   const { error } = on
@@ -1546,16 +1659,87 @@ async function openBlocked() {
   });
 }
 
-function openUser(id) { return loading(openUserView(id)); }
+// ---------- открытие профиля как в Telegram: аватар (и имя из шапки переписки) «перелетает» на своё место ----------
+// from — то, откуда открыли: капсула в шапке переписки, карточка в ленте, строка в списке
+function openUser(id, from = null) { return loading(openUserView(id, from)); }
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// переход в профиль «как в Telegram»: всё движется разом и мягко тормозит
+const FLY_MS = 360;
+const FLY_EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+// остальное содержимое профиля съезжает на место вслед за аватаром (out — обратно, при «назад»)
+function slideProfile(body, out = false) {
+  if (reduceMotion()) return;
+  ['.profile-actions', '.stats', '.profile-name', '.profile-bio', '.profile-tabs', '#user-grid'].forEach((sel, i) => {
+    const el = body.querySelector(sel);
+    if (!el) return;
+    const frames = [{ opacity: 0, transform: 'translateY(-22px)' }, { opacity: 1, transform: 'none' }];
+    el.animate(out ? frames.reverse() : frames, {
+      duration: out ? 240 : FLY_MS, delay: out ? 0 : i * 14, easing: FLY_EASE, fill: out ? 'forwards' : 'backwards',
+    }).finished.then((a) => { if (out) setTimeout(() => a.cancel(), 120); }).catch(() => {});
+  });
+}
+// копия элемента to ставится на его место и прилетает туда из места from (с масштабом); оба на время полёта скрыты
+function flyGhost(from, to, ms = FLY_MS) {
+  const a = from?.getBoundingClientRect(), b = to?.getBoundingClientRect();
+  if (!a?.height || !b?.height) return;
+  const g = to.cloneNode(true);
+  g.removeAttribute('id');
+  g.classList.add('fly-ghost');
+  // копия живёт вне своего места — переносим вид текста и размер аватара (--s) явно
+  const cs = getComputedStyle(to);
+  ['fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'color', 'fontFamily'].forEach((k) => { g.style[k] = cs[k]; });
+  g.style.setProperty('--s', b.width + 'px');
+  Object.assign(g.style, { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px' });
+  document.body.appendChild(g);
+  from.style.visibility = to.style.visibility = 'hidden';
+  const s = a.height / b.height;
+  g.animate([
+    { transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${s})` },
+    { transform: 'none' },
+  ], { duration: ms, easing: FLY_EASE }).finished.catch(() => {}).then(() => {
+    g.remove();
+    from.style.visibility = to.style.visibility = '';
+  });
+}
+// пары «откуда → куда»: аватар и имя (из шапки переписки, публикации, списка людей или чатов)
+let userFly = null;
+function flyPairs(from, body) {
+  if (!from || reduceMotion()) return null;
+  const pairs = [];
+  const srcAva = from.querySelector('.avatar') || from.closest('.post, .person, .chat-row, .flist-row, .comment')?.querySelector('.avatar');
+  const dstAva = body.querySelector('.profile-ava .avatar');
+  if (srcAva && dstAva) pairs.push([srcAva, dstAva]);
+  const srcName = from.id === 'chat-peer' ? from.querySelector('.chat-title b')
+    : from.closest('.post, .person, .chat-row, .flist-row')?.querySelector('.post-name, .person-main b, .chat-name');
+  const dstName = body.querySelector('.profile-row1 h2');
+  if (srcName && dstName) pairs.push([srcName, dstName]);
+  return pairs.length ? pairs : null;
+}
+// видно ли место, куда возвращаться: не в закрытой шторке и на экране
+const flyBackOk = (el) => el.isConnected && !el.closest('.sheet-wrap') && el.getBoundingClientRect().height > 0;
+
 let userToken = 0;
-async function openUserView(id) {
+async function openUserView(id, from = null) {
   closeAllSheets();
   if (id === state.me.id) { selectTab('profile'); return; }
   const view = $('#user-view');
   const body = $('#user-body');
   const token = ++userToken;
+  const wasOpen = view.classList.contains('is-open');
+  view.querySelector('.overlay-body').scrollTop = 0;
+  view.classList.toggle('is-zoom', !!from && !reduceMotion() && !wasOpen);
   view.classList.add('is-open');
   view.inert = false;
+  userFly = null;
+  // профиль уже знаем — рисуем сразу (числа подтянутся следом), чтобы аватару было куда лететь
+  let settled = null; // обещание «анимация закончилась»: пока летит, экран не перерисовываем
+  const fly = () => {
+    if (wasOpen || !view.classList.contains('is-zoom')) return;
+    userFly = flyPairs(from, body);
+    userFly?.forEach(([a, b]) => flyGhost(a, b));
+    slideProfile(body);
+    settled = new Promise((r) => setTimeout(r, FLY_MS + 80));
+  };
   const fol = () => state.following.has(id);
   const followBtn = () => `<button type="button" class="btn rp ${fol() ? '' : 'is-accent'}" id="follow-btn">${fol() ? 'Вы подписаны' : 'Подписаться'}</button>`;
   const draw = (p) => {
@@ -1575,8 +1759,7 @@ async function openUserView(id) {
         on ? state.following.add(id) : state.following.delete(id);
         bumpFollowing(on);
         const s = cache.stats.get(id);
-        s.followers += on ? 1 : -1;
-        setStats(body, s);
+        if (s) { s.followers += on ? 1 : -1; setStats(body, s); }
         persist();
         btn.outerHTML = followBtn();
         bindFollow();
@@ -1593,12 +1776,14 @@ async function openUserView(id) {
     return [p, s];
   };
 
-  // уже открывали — показываем сразу; из сети — не чаще раза в минуту
+  // уже знаем человека — показываем сразу; из сети — не чаще раза в минуту
   const known = state.profiles.get(id);
-  if (known && cache.stats.has(id)) {
+  if (known?.username) {
     const grid = draw(known);
-    if (fresh('user-' + id, MIN)) { await grid; return; }
+    fly();
+    if (cache.stats.has(id) && fresh('user-' + id, MIN)) { await grid; return; }
     const [p, s] = await fetchBoth();
+    await settled;
     if (token !== userToken) return;
     if (p && !same(p, known)) { cacheProfiles([p]); persist(); await draw(p); return; }
     setStats(body, s);
@@ -1616,13 +1801,24 @@ async function openUserView(id) {
   appear(body);
   await grid;
 }
-function closeUser() {
+// back — закрываем кнопкой «назад»: аватар (и имя) улетают обратно туда, откуда открыли
+function closeUser(back = false) {
   const view = $('#user-view');
   if (!view.classList.contains('is-open')) return;
+  if (back && userFly && view.classList.contains('is-zoom') && userFly.every(([a, b]) => flyBackOk(a) && b.isConnected)) {
+    userFly.forEach(([a, b]) => flyGhost(b, a, 300));
+    slideProfile($('#user-body'), true);
+  } else view.classList.remove('is-zoom');
+  userFly = null;
   view.classList.remove('is-open');
   view.inert = true;
 }
-$('#user-back').addEventListener('click', closeUser);
+// назад из профиля: если пока смотрели профиль, лента устарела (например, подписались) — обновляем
+function backFromUser() {
+  closeUser(true);
+  if (state.tab === 'feed' && !fresh('feed-' + state.feedMode, MIN)) loading(loadFeed());
+}
+$('#user-back').addEventListener('click', backFromUser);
 
 // ---------- редактирование профиля ----------
 function outlined(id, label, value, opts = '') {
@@ -1740,6 +1936,18 @@ const SHEETS_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="tru
 const LOAD_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><rect x="5" y="8" width="20" height="3" rx="1.5"/><rect x="5" y="14" width="20" height="10" rx="3" opacity=".55"/></svg>';
 const LOCK_IC = '<svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M15 4.5a6 6 0 0 0-6 6V13h-.6A2.4 2.4 0 0 0 6 15.4v8.2A2.4 2.4 0 0 0 8.4 26h13.2a2.4 2.4 0 0 0 2.4-2.4v-8.2a2.4 2.4 0 0 0-2.4-2.4H21v-2.5a6 6 0 0 0-6-6Zm-3.6 6a3.6 3.6 0 0 1 7.2 0V13h-7.2v-2.5Z"/></svg>';
 const RELEASES = [
+  { version: '1.2.4 beta', items: [
+    { ic: icon('heartFill'), color: '#FF3B30', title: 'Эмодзи Связи',
+      text: 'Свои эмодзи в публикациях: кнопка со смайликом в окне «Новая публикация». Обычные эмодзи с клавиатуры остаются как есть.' },
+    { ic: icon('palette'), big: true, color: '#AF52DE', title: 'Новые иконки',
+      text: 'Все значки перерисованы заново, в том числе значок связи.' },
+    { ic: icon('chats'), color: '#0088FF', title: 'Переписка и профиль',
+      text: 'Новая шапка переписки, плавный переход в профиль и меню, которое раскрывается из кнопки.' },
+    { ic: icon('feed'), color: '#34C759', title: 'Лента и память',
+      text: 'Лента обновляется сразу после подписки, а «Для Вас» и «Подписки» каждый раз идут в новом порядке. Открытые фото и страницы остаются на устройстве и не скачиваются заново.' },
+    { ic: icon('file'), color: '#FF9500', title: 'Исправления',
+      text: 'HTML-страницы снова загружаются, а кнопка «Вы подписаны» на телефоне больше не обрезается.' },
+  ] },
   { version: '1.2.3 beta', items: [
     { ic: icon('feed'), color: '#34C759', title: 'Быстрый запуск',
       text: 'После обновления страницы связь открывается сразу, без экрана входа: лента и чаты видны из памяти устройства, а свежее подгружается следом.' },
@@ -2118,8 +2326,9 @@ async function openChatView(chatId, p) {
   const view = $('#chat-view');
   $('#chat-title b').innerHTML = emojify(p.name || p.username || 'Без имени') + vbadge(p);
   $('#chat-title .muted').textContent = p.username ? '@' + p.username : '';
-  $('#chat-ava').innerHTML = avatar(p, 36);
-  $('#chat-title').onclick = $('#chat-ava').onclick = () => p.id && openUser(p.id);
+  $('#chat-ava').innerHTML = avatar(p, 38);
+  $('#chat-peer').onclick = () => p.id && openUser(p.id, $('#chat-peer'));
+  $('#chat-more').onclick = (e) => p.id && chatMenu(p, e.currentTarget);
   const box = $('#messages');
   box.innerHTML = '';
   view.classList.add('is-open');
